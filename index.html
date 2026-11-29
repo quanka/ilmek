@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0b1530">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>İlmek – Örgü Öğren</title>
 <style>
@@ -431,6 +435,7 @@ function me(){
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{V.tab=b.dataset.t;V.open=null;render();scrollTo(0,0)});
 applySize();render();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
 </script>
 </body>
 </html>
