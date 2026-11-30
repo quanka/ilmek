@@ -61,7 +61,7 @@ textarea{min-height:90px;resize:vertical}
 .tag{display:inline-block;font-size:.72rem;background:var(--acc2);color:var(--acc);padding:2px 8px;border-radius:20px;margin-left:6px;font-weight:700}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--nav);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 nav div{display:flex;max-width:480px;width:100%}
-nav button{flex:1;background:none;border:0;padding:8px 2px 10px;font-size:.68rem;color:var(--mute);cursor:pointer}
+nav button{flex:1;background:none;border:0;padding:8px 1px 10px;font-size:.64rem;color:var(--mute);cursor:pointer}
 nav button span{display:block;font-size:1.3rem}
 nav button.on{color:var(--acc);font-weight:700}
 .counter{text-align:center}
@@ -147,13 +147,15 @@ a.chip{text-decoration:none;display:inline-block}
 .msg.pop{animation:msgin .35s cubic-bezier(.2,.8,.2,1) both}
 @keyframes msgin{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:none}}
 nav div{position:relative}
-#pill{position:absolute;top:6px;bottom:8px;left:calc(var(--i,0)*20% + 4px);width:calc(20% - 8px);background:var(--acc2);border-radius:16px;transition:left .35s cubic-bezier(.3,1.3,.5,1);z-index:0}
+#pill{position:absolute;top:6px;bottom:8px;left:calc(var(--i,0)*16.6667% + 3px);width:calc(16.6667% - 6px);background:var(--acc2);border-radius:16px;transition:left .35s cubic-bezier(.3,1.3,.5,1);z-index:0}
 nav button{position:relative;z-index:1}
 nav button span{transition:transform .25s}
 nav button.on span{animation:navbounce .5s ease both}
 nav button:active span{transform:scale(.8)}
 @keyframes navbounce{0%{transform:scale(1)}35%{transform:translateY(-7px) scale(1.25)}70%{transform:translateY(1px) scale(1.05)}100%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}.hs .chip{flex:none;white-space:nowrap;border:2px solid transparent}.chip.sel{background:var(--acc);color:var(--on-acc)}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.pgc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 10px;text-align:center;cursor:pointer;color:var(--ink);font:inherit;transition:transform .12s}.pgc:active{transform:scale(.97)}.pgc span{display:block;font-size:2rem;margin-bottom:6px}.pgc b{display:block}.pgc small{display:block;color:var(--mute);margin-top:2px}.pgc.me{border-color:var(--acc)}.pgc.wide{display:flex;width:100%;gap:14px;align-items:center;text-align:left;margin-bottom:10px}.pgc.wide span{font-size:2rem;margin:0}
 </style>
 </head>
 <body>
@@ -164,6 +166,7 @@ nav button:active span{transform:scale(.8)}
 <i id="pill"></i>
 <button data-t="home"><span>🏠</span>Ana sayfa</button>
 <button data-t="learn"><span>📚</span>Dersler</button>
+<button data-t="proj"><span>🗂️</span>Projeler</button>
 <button data-t="coach"><span>🤖</span>Koç</button>
 <button data-t="practice"><span>⏱️</span>Pratik</button>
 <button data-t="me"><span>👤</span>Ben</button>
@@ -355,12 +358,388 @@ const BADGES=[
 ["🧵","100 sıra","Toplam 100 sıra ör",()=>(S.totRows||0)>=100],
 ["🧶","500 sıra","Toplam 500 sıra ör",()=>(S.totRows||0)>=500],
 ["⏱️","1 saat pratik","Toplam 60 dakika çalış",()=>(S.totMin||0)>=60],
-["💬","Meraklı","Koça 5 soru sor",()=>(S.coachN||0)>=5]
+["💬","Meraklı","Koça 5 soru sor",()=>(S.coachN||0)>=5],
+["🎁","İlk proje","Bir projeyi bitir",()=>Object.values(S.mp||{}).some(x=>x&&x.s==3)],
+["🏅","3 proje","3 proje bitir",()=>Object.values(S.mp||{}).filter(x=>x&&x.s==3).length>=3]
 ];
+
+/* ================= PROJELER ================= */
+const YARN={
+ i:{n:"ince ip",nd:"3–3,5 mm",g:26,f:.035},
+ o:{n:"orta kalınlıkta ip",nd:"4–5 mm",g:20,f:.06},
+ k:{n:"kalın ip",nd:"6–8 mm",g:13,f:.085},
+ x:{n:"çok kalın (jumbo) ip",nd:"10–12 mm",g:9,f:.12},
+ p:{n:"pamuk ip",nd:"3,5–4 mm",g:21,f:.05}
+};
+const PATI={
+ d:{n:"Düz örgü",ls:[4],rw:1.9,fm:1.1,how:"Bütün sıraları düz ör (Ders 5). Her iki yüzü aynı görünür, kenarlar kıvrılmaz."},
+ j:{n:"Jarse",ls:[7,8],rw:1.3,fm:1,how:"1. sıra düz, 2. sıra ters ör; böyle sürdür (Ders 8 ve 9). Kenarların kıvrılmaması için her sıranın ilk ve son 3 ilmeğini hep düz ör."},
+ r:{n:"Ribana",ls:[7,9],rw:1.3,fm:1.2,how:"Her sırada 1 düz, 1 ters ör (Ders 10). Düz ilmeğin üstüne düz, ters ilmeğin üstüne ters gelsin. Esnek bir doku verir."},
+ s:{n:"Pirinç deseni",ls:[4,7],rw:1.5,fm:1.1,how:"Pirinç deseni: ilmek sayısı tek olur. Her sırada 1 düz, 1 ters, … diye ör, sıra düz ilmekle başlayıp düz ilmekle bitsin. Her sıra aynı örülür; dokusu taneli olur."}
+};
+const PCATS={
+ atki:"Atkı ve boyunluk",bere:"Bere ve bandana",patik:"Eldiven, patik, ısıtıcı",battaniye:"Battaniye ve örtü",kazak:"Kazak, yelek, şal",bebek:"Bebek hediyeleri",ogren:"Küçük işler ve ev eşyası"
+};
+const PLV=["Çok kolay","Kolay","Orta","İleri"];
+/* ad|emoji|seviye|biçim|ip|desen|genişlik|boy|ipucu
+ biçim: R düz parça, Z halka, T boru, F katlanıp yanları dikilir, P iki parça yastık, H bere, G eldiven, g parmaksız eldiven, K ev patiği, V kazak, Y yelek, A hırka, N panço, Q karelerden battaniye */
+const PROW={
+atki:[
+"Başlangıç atkısı|🧣|0|R|k|d|18|150|İlk işin için en iyisi: sadece düz örgü ve kalın ip. Hata yapsan bile fark edilmez.",
+"Kısa boyun atkısı|🧣|0|R|k|d|20|90|Kısa olduğu için hızlı biter. Ucunu ceketin içine sokup kullanırsın.",
+"Uzun kış atkısı|🧣|0|R|o|d|22|180|Orta kalınlıkta ip daha ince ve zarif durur ama daha uzun sürer.",
+"Ribana atkı|🧣|1|R|o|r|20|160|Ribana kıvrılmaz ve esnektir. Atkıda en çok sevilen dokulardan biridir.",
+"Jarse atkı (kenarları düz)|🧣|1|R|o|j|20|150|Jarse kıvrılmaya meyillidir. Kenarlarda 3 ilmeği düz örmeyi unutma.",
+"Pirinç desenli atkı|🧣|1|R|o|s|20|150|Pirinç deseni iki yüzde de dokulu görünür ve kıvrılmaz.",
+"Şeritli atkı (iki renk)|🌈|1|R|k|d|18|150|Renk değiştirirken ipi sıra başında ekle (Ders 12). Her 6–8 sırada bir renk değiştir.",
+"Boyunluk (tüp)|⭕|0|T|k|d|56|25|Boyna iki kez dolanan kısa bir tüp. Atkı gibi sarmak gerekmez.",
+"Çok kalın boyunluk|⭕|0|T|x|d|60|30|Jumbo iple birkaç saatte biter. Şiş kalın olduğu için dikkatli ör.",
+"Ribana boyunluk|⭕|1|T|o|r|56|24|Ribana boyuna oturur, kaymaz.",
+"Geniş şal atkı|🧣|1|R|o|d|45|170|Hem omuza hem boyna sarılır. Geniş olduğu için az ilmekle başlama, iyi say.",
+"Çocuk atkısı|🧒|0|R|o|d|12|100|Çocuk için kısa tut, uzun atkı oyun sırasında tehlikeli olabilir.",
+"Pamuk yaz atkısı|☀️|0|R|p|d|14|130|Pamuk ip yazın ince bir atkı için iyi. Yıkanması da kolaydır.",
+"İnce fular|🧣|1|R|i|d|25|170|İnce ip sabır ister. Çok ilmek olduğu için sayma hatasına dikkat.",
+"Evcil hayvan boyun bandı|🐶|0|R|o|d|6|30|Boyun ölçüsünü ölç. Uzunluğu hayvanın boynuna göre ayarla, düğme ya da cırt ekleyebilirsin.",
+"Kalın ribana atkı (unisex)|🧣|1|R|k|r|20|170|Kalın ribana hızlı biter ve sıcak tutar.",
+"Hediye atkı (iki renk jarse)|🎁|1|R|o|j|18|160|Hediye için iki renk şerit ya da düz bir renk güzel durur.",
+"Okul atkısı (çizgili)|🎓|1|R|o|d|16|130|Çizgileri eşit tut: örneğin 8 sıra bir renk, 8 sıra diğeri.",
+"Sıcak ribana şal|🧣|1|R|o|r|35|150|Ribana şal omuza dolanır, düşmez.",
+"Kafa bandı (düz)|👑|0|Z|o|d|10|52|Baş çevresinden 4–5 cm kısa ör; örgü esner, bandı rahat takarsın.",
+"Ribana kafa bandı|👑|0|Z|o|r|10|50|Ribana esnek olduğu için ölçü kaçırsan da bandın oturur.",
+"Kalın kış bandı|👑|0|Z|k|d|12|52|Kulakları da kapatacak kadar geniş ör.",
+"Pirinç boyunluk|⭕|1|T|k|s|56|24|Dokulu boyunluk. Pirinç deseninde ilmek sayısı tek olur."
+],
+bere:[
+"Başlangıç beresi|🧢|1|H|o|j|56|20|Düz şişle örülür, yan dikişi sonda dikilir. Kafa çevreni mezura ile ölç.",
+"Ribana bere|🧢|1|H|o|r|56|22|Ribana kafaya tam oturur. İlk bere için güvenli seçim.",
+"Kalın kışlık bere|🧢|1|H|k|r|56|22|Kalın iple çabuk biter. Çok kalın ipte tepe büzülürken zorlanabilirsin.",
+"Çocuk beresi (4–8 yaş)|🧒|1|H|o|j|50|18|Çocuğun kafa çevresini ölçmeden başlama, çocuk beresi kolay büyük ya da küçük kalır.",
+"Bebek beresi|👶|1|H|o|d|40|14|Bebek için yumuşak, yıkanabilir ip seç.",
+"Yenidoğan beresi|👶|1|H|o|d|34|12|Çok küçük olduğu için birkaç saatte biter.",
+"Düz örgü bere|🧢|1|H|o|d|56|20|Her iki yüzü de aynıdır. Hata görünmez.",
+"Pirinç desenli bere|🧢|1|H|o|s|56|20|Pirinç dokusu bereye güzel bir doku verir.",
+"Jarse bere (kıvrık kenar)|🧢|1|H|o|j|56|21|Kenar kıvrılırsa şık bir manşet gibi kalır, istersen ribana yap.",
+"Ponponlu bere|🧢|1|H|k|r|56|22|Tepeyi büzdükten sonra ponpon bağlarsan bitmiş olur.",
+"Uzun bere (slouchy)|🧢|1|H|o|j|56|28|Daha uzun ör, arkaya doğru sarkar.",
+"Pamuk yaz beresi|☀️|1|H|p|j|56|19|Pamuk ip yazlık ve hafif olur. Çok esnemez, ölçüyü doğru al.",
+"Çift renkli şeritli bere|🌈|1|H|o|j|56|21|Her 6 sırada renk değiştir. İp uçlarını dikiş yaparken gizle.",
+"Erkek çocuk beresi|🧒|1|H|o|r|52|19|Ribana çocuk beresinde en rahat oturan dokudur.",
+"Kız çocuk ponponlu bere|🎀|1|H|o|j|52|18|Ponponu sıkı bağla, çocuk çekerse kopmasın.",
+"Yetişkin geniş bere (L)|🧢|1|H|k|r|60|23|Büyük baş çevresi için; çevreni mutlaka ölç.",
+"Kendi ölçüne bere|📏|1|H|o|j|56|20|Aşağıdaki ‘Ölçülerini ayarla’ kısmına kendi kafa çevreni yaz.",
+"Mini süs beresi|🎁|0|H|o|d|30|10|Şişe ya da hediye süsü olarak kullanılır; çok hızlı biter.",
+"Spor bandı|🏃|0|Z|p|r|8|50|Pamuk ve ribana nefes alır, ter emer.",
+"Çocuk kafa bandı|🧒|0|Z|o|d|8|46|Geniş değil, dar tut ki çocuk rahat etsin.",
+"Bebek kafa bandı|👶|0|Z|i|d|6|38|Çok sıkı olmasın; bebekte iki parmak payı olmalı.",
+"Geniş turban bandı|👑|0|Z|o|d|14|52|Ortadan büküp düğümlenebilir, esnek durur."
+],
+patik:[
+"Kolay eldiven (başparmak deliği)|🧤|2|G|o|j|20|20|Düz örülüp dikilen basit eldiven. Parmaklar yoktur, başparmak için delik bırakılır.",
+"Kalın kışlık eldiven|🧤|2|G|k|r|22|22|Kalın ip ısıtır, ama dikiş yerinde kalınlık oluşur; dikişi ince dik.",
+"Çocuk eldiveni|🧒|2|G|o|j|14|16|Çocuğun elini mezura ile ölç; küçük olduğu için çabuk biter.",
+"Bebek eldiveni|👶|2|G|i|d|9|9|Bebek tırnak çizmesin diye. Yumuşak ip kullan.",
+"Ribana eldiven|🧤|2|G|o|r|20|22|Ribana bileği sarar ve soğuğu keser.",
+"Pirinç desenli eldiven|🧤|2|G|o|s|20|22|Dokulu görünür, ama düz örgüden daha çok sayma gerekir.",
+"Erkek eldiveni (L)|🧤|2|G|k|j|23|24|Büyük el için; çevreyi ölç ve ‘Ölçülerini ayarla’ kısmına yaz.",
+"Parmaksız eldiven|🧤|1|g|o|r|20|20|Parmaklar açık kalır. Ribana tuttuğu için rahat eder.",
+"Uzun parmaksız eldiven|🧤|1|g|o|r|20|28|Kola doğru uzun; hem bilek hem kol ısıtır.",
+"Çocuk parmaksız eldiven|🧒|1|g|o|r|14|15|Çocuk oyun oynarken kolay giyer.",
+"Bilek ısıtıcı|🤲|0|T|k|r|18|15|Kısa ve hızlı biter, çok işe yarar.",
+"Kol ısıtıcı|💪|1|T|o|r|24|30|Eldivenle birlikte kullanılabilir.",
+"Diz ısıtıcı|🦵|1|T|o|r|38|18|Diz çevreni ölç. Ribana vücuda uyar.",
+"Bacak ısıtıcı (diz altı)|🦵|1|T|k|r|34|40|Baldır çevreni ölç; aşağı doğru kaymazsa daha rahat edersin.",
+"Kısa bacak ısıtıcı|🦵|1|T|o|r|30|25|Botun içine ya da üstüne giyilir.",
+"Kol ısıtma muflonu|🔥|1|T|k|d|45|25|Elleri içine sokup ısıtan tüp. Basit bir tüp, çok işe yarar.",
+"Kolay ev patiği|🧦|2|K|k|d|22|24|Topuk şekli yok, basit tüp gibi dikilir. Yeni başlayanlar için ilk ‘çorap’.",
+"Kalın kış çorabı (ev)|🧦|2|K|k|r|24|26|Ribana ayak bileğinde tutar, kalın ip ısıtır.",
+"Çocuk patiği|🧒|2|K|o|d|16|17|Ayak ölçüsünü cm olarak al. Çocuklarda ayak çabuk büyür, bir numara büyük ör.",
+"Bebek patiği|👶|2|K|o|d|12|10|Yumuşak ip ve dikişi ince dik; bebek ayağına batmasın.",
+"Yenidoğan patiği|👶|2|K|i|d|10|9|Çok küçük, hızlı biter. Bağcık ya da dikişle tutturabilirsin.",
+"Pamuk terlik çorap|🧦|2|K|p|d|22|24|Pamuk ip yazın ve evde rahat eder.",
+"Ayak ısıtıcı bot|🧦|2|K|x|d|24|25|Çok kalın iple tez biter; ev içi için."
+],
+battaniye:[
+"Kare birleştirmeli battaniye|🛏️|1|Q|k|d|20|5x6|Küçük kareler yorulmadan ilerlemeni sağlar. Her kareyi bitirince bir kutlama yap.",
+"Dizüstü battaniye|🛋️|1|R|k|d|60|80|Küçük battaniye, tek parça. Koltukta dizlere yeter.",
+"Çizgili battaniye|🌈|1|R|k|d|80|110|Renk değiştirerek çizgiler yap. Renk değişimini hep kenarda yap.",
+"Arabalık battaniyesi|👶|1|R|o|d|60|75|Bebek arabası için ideal ölçü; yıkanabilir ip seç.",
+"Koltuk örtüsü|🛋️|1|R|k|d|70|130|Koltuğun üzerine atılacak örtü; uzun süren bir iş.",
+"Çok kalın battaniye|🧶|1|R|x|d|80|120|Jumbo ip ve kalın şişle bir hafta sonunda bitebilir.",
+"Ribana battaniye|🛏️|2|R|k|r|75|130|Kalın ve esnek; kıvrılmaz.",
+"Pirinç desenli battaniye|🛏️|2|R|k|s|70|120|Dokulu görünür; ilmek sayısı tek olmalı.",
+"Jarse örtü|🛏️|2|R|k|j|70|120|Kenarları düz örgü yap, yoksa kıvrılır.",
+"Piknik battaniyesi|🌳|1|R|k|d|90|120|Dayanıklı ip seç; yıkanabilir olsun.",
+"Hayvan battaniyesi|🐾|0|R|k|d|50|70|Kedi ya da köpek için küçük bir örtü. Yıkanabilir ip kullan.",
+"Çocuk odası battaniyesi|🧒|1|R|o|d|70|100|Canlı renk şeritler eklersen çok güzel durur.",
+"Bebek yatağı battaniyesi|👶|1|R|o|d|70|90|Bebek için; uzun tüylü ya da lifli ip kullanma.",
+"Araç/seyahat battaniyesi|🚗|1|R|k|d|60|100|Seyahat için katlanabilir boyutta.",
+"Kamp battaniyesi|⛺|2|R|x|d|100|150|Çok kalın iple, büyük şişle ör.",
+"Koltuk şalı (sedir örtüsü)|🛋️|1|R|k|d|60|160|Uzun şerit gibi; kanepenin arkasına atılır.",
+"Masa yolu (runner)|🍽️|1|R|k|d|40|150|Dekoratif; bol renkli iple güzel durur.",
+"Hediye mini battaniye|🎁|1|R|o|d|50|70|Küçük ve hızlı biter. Hediye olarak çok sevilir.",
+"Çok renkli patchwork battaniye|🌈|1|Q|o|d|15|6x8|Çok kare vardır, ama her biri küçük olduğu için sıkılmazsın.",
+"Tek kişilik yatak örtüsü|🛏️|2|Q|k|d|25|6x8|Büyük bir iş; kare kare ilerleyince başarırsın.",
+"Çift kişilik yatak örtüsü|🛏️|3|Q|k|d|25|8x8|Uzun bir proje; aylar sürebilir. Sabırlı ol.",
+"Karelerden pike|🛏️|2|Q|o|d|15|8x10|Çok sayıda küçük kare; sıkılırsan günde 1–2 kare ör."
+],
+kazak:[
+"Düz kesim kazak (M)|🧥|3|V|o|j|100|60|Basit dikdörtgen parçalardan kazak. Önce atkı ve bere ile pratik yap.",
+"Kalın düz kazak|🧥|3|V|k|d|104|62|Kalın iple daha az ilmek, ama parçalar ağır olur.",
+"Ribana kazak|🧥|3|V|o|r|96|58|Ribana vücuda yapışır; ölçüyü dar tutma.",
+"Pirinç desenli kazak|🧥|3|V|o|s|100|60|Dokulu kazak. Her parçada ilmek sayısı tek olur.",
+"Oversize kazak|🧥|3|V|x|d|120|70|Bol kesim; kalın iple çabuk ilerler.",
+"Genç/kız kazağı|🧥|3|V|o|j|88|52|Kısa ve dar; ölçüyü kendi göğüs çevrene göre ayarla.",
+"Erkek kazağı (L)|🧥|3|V|o|j|112|68|Geniş göğüs çevresi için.",
+"Çocuk kazağı|🧒|3|V|o|j|64|40|Çocuğun göğüs çevresini ölç; çocuk çabuk büyür, bir beden büyük ör.",
+"Bebek kazağı|👶|3|V|o|d|50|28|Küçük olduğu için erişilebilir bir ilk kazak.",
+"Yelek (kolsuz)|🦺|2|Y|o|j|100|58|Kol ilmeği olmadığı için kazaktan kolay.",
+"Kalın yelek|🦺|2|Y|k|d|100|60|Kalın iple hızlı ilerler.",
+"Uzun yelek|🦺|2|Y|k|d|104|80|Daha uzun, hırka gibi giyilir.",
+"Çocuk yeleği|🧒|2|Y|o|j|64|36|Kolsuz olduğu için küçük bir hazırlıkla biter.",
+"Bebek yeleği|👶|2|Y|o|d|50|28|Bebek için kolay bir iş.",
+"Düz hırka|🧥|3|A|o|d|100|60|Önü açık, düğmeli ya da düğmesiz giyilir.",
+"Kışlık kalın hırka|🧥|3|A|k|d|110|65|Kalın ip ve düz örgü; hızlı bir hırka.",
+"Çocuk hırkası|🧒|3|A|o|j|64|40|Çocuk için küçük bir hırka.",
+"Bebek hırkası|👶|3|A|o|d|50|28|Düğme dikmeden önce yıkanabilir olduğundan emin ol.",
+"Panço|🧣|2|N|k|d|55|70|İki dikdörtgenden oluşur; kazaktan çok daha kolay.",
+"Kısa panço|🧣|2|N|o|d|50|55|Omuz ve sırtı örten kısa bir panço.",
+"Omuz ısıtıcı (bolero)|🧣|2|N|k|r|40|45|Kısa omuz örtüsü gibi.",
+"Dikdörtgen şal|🧣|1|R|o|j|50|150|Şal; omuza atılır. Kazaktan kolay ve şık.",
+"Büyük omuz şalı|🧣|1|R|o|d|90|90|Büyük kare; kare olması dikim gerektirmez.",
+"Omuz atkısı (shrug)|🧣|2|R|o|d|35|130|Uzun dikdörtgen; kola geçirilebilir şekilde katla."
+],
+bebek:[
+"Bebek battaniyesi|👶|1|R|o|d|60|60|Küçük, kare bir battaniye. Hediye için en sevilen iş.",
+"Yenidoğan paketleme örtüsü|👶|1|R|o|d|70|70|Yumuşak ve yıkanabilir ip seç.",
+"Beşik battaniyesi|👶|1|R|o|d|60|80|Beşiğe uygun boyda.",
+"Bebek beresi|👶|1|H|o|d|40|14|Küçük ve çabuk biter.",
+"Yenidoğan beresi|👶|1|H|i|d|34|12|İnce ve hafif olur.",
+"Bebek patiği|👶|2|K|o|d|12|10|Bebek patiği küçük olduğu için çabuk biter.",
+"Yenidoğan patiği|👶|2|K|i|d|10|9|Çok küçük, hızlı ve sevimli.",
+"Bebek eldiveni|👶|2|G|i|d|9|9|Bebeğin kendini çizmesini önler.",
+"Bebek atkısı|👶|0|R|o|d|10|60|Kısa ve dar tut; bebek için güvenli olsun.",
+"Bebek yeleği|👶|2|Y|o|d|50|28|Bebek için yelek, kazaktan kolay.",
+"Bebek hırkası|👶|3|A|o|d|50|28|Düğmeli, yıkanabilir ip ile.",
+"Bebek kazağı|👶|3|V|o|d|50|28|Küçük ama kazak olduğu için dikkat ister.",
+"Bebek kafa bandı|👶|0|Z|i|d|6|38|Çok sıkı olmasın, bebekte iki parmak payı olmalı.",
+"Bebek oyun halısı|🧸|1|Q|k|d|30|3x3|Dokuz kare birleşir; zemin için yumuşak bir halı.",
+"Pamuk silme bezi|🍼|0|R|p|d|20|20|Pamuk ip bebek cildi için uygundur.",
+"Bebek önlüğü|🍼|1|R|p|d|20|22|Boyun kısmı için bağ ekleyebilirsin.",
+"Çıngırak/tutma bezi|🧸|1|F|p|d|12|12|Katlanıp yanları dikilir; içine bir şey koyma, sadece yumuşak tutma bezi.",
+"Biberon ısı koruyucu|🍼|1|T|p|d|20|14|Tüp şeklinde, biberona geçirilir.",
+"Bebek yastık kılıfı|🛏️|1|F|p|d|30|40|Küçük yastığa uygun kılıf.",
+"Küçük konfor battaniyesi|🧸|0|R|p|j|30|30|Bebek için küçük, yumuşak bir battaniye.",
+"Bebek şalı|👶|1|R|o|d|40|110|Hafif şal; arabada örtü olarak da kullanılır.",
+"Doğum hediyesi seti: bere|🎁|1|H|o|j|40|14|Patik ve eldivenle birlikte set yapabilirsin."
+],
+ogren:[
+"20×20 deneme parçası|🧪|0|R|o|d|20|20|İlk denemen. Hata yapmaktan korkma, bu parça sökülüp yeniden örülebilir.",
+"Jarse deneme karesi|🧪|0|R|o|j|20|20|Düz ve ters örgüyü birlikte çalışmak için.",
+"Ribana deneme karesi|🧪|0|R|o|r|20|20|Ribananın nasıl göründüğünü ve esnediğini gör.",
+"Pirinç deneme karesi|🧪|0|R|o|s|20|20|Pirinç dokusunu dene.",
+"Bulaşık bezi|🧽|0|R|p|d|22|22|Pamuk ip bezde en çok işe yarar; yıkanır, kuruyup kullanılır.",
+"Banyo lifi|🧼|0|R|p|d|14|20|Pamuk ip, düz örgü; ikiye katlayıp dikebilirsin.",
+"Makyaj silme pedi|💄|0|R|p|d|8|8|Küçük, hızlı; birkaç tane ör.",
+"Bardak altlığı|☕|0|R|p|d|10|10|Küçük karelerle ilmek sayma çalış.",
+"Kitap ayracı|📖|0|R|p|d|4|18|Çok az ilmekle başlarsın; ayraç için ideal.",
+"Anahtarlık|🔑|0|R|o|d|4|12|Çok küçük; iple bağlayıp halkaya takabilirsin.",
+"Kupa kılıfı (sıcak tutucu)|☕|1|R|o|r|24|8|Fincana sarılıp düğmeyle tutturulur.",
+"Saç tokası (scrunchie)|🎀|1|Z|o|d|8|36|Uçları dikip içine lastik geçirilir.",
+"Telefon kılıfı|📱|1|F|o|d|9|17|Katlanıp yanları dikilir; üst açık kalır.",
+"Gözlük kılıfı|👓|1|F|o|d|8|17|Katlanıp yanları dikilir.",
+"Küçük kese|👛|1|F|p|d|15|18|Üst kısmına bağ geçirebilirsin.",
+"Küçük örgü çanta|👜|1|F|k|d|20|16|Kalın iple küçük bir el çantası.",
+"Yastık kılıfı (40×40)|🛋️|1|F|k|d|40|40|Katlanıp yan kenarları dikilir.",
+"Dekoratif yastık (iki parça)|🛋️|1|P|k|j|40|40|İki kare parçadan, içine yastık konur.",
+"Minder örtüsü|🪑|1|F|k|d|45|45|Sandalye minderine uygun.",
+"Sofra yolu|🍽️|1|R|p|d|30|100|Pamuk ip yıkanır, masayı süsler.",
+"Saksı kılıfı|🪴|0|T|p|d|36|14|Saksı çevresini ölç; tüp olarak dikilir.",
+"Termos kılıfı|🥤|1|T|o|d|24|20|Termosun çevresini ölç ve ona göre ayarla."
+]
+};
+const PJ=[];
+Object.entries(PROW).forEach(([cat,rows])=>rows.forEach((s,i)=>{
+ const a=s.split("|");
+ PJ.push({id:cat+(i+1),cat,n:a[0],e:a[1],lvl:+a[2],f:a[3],y:a[4],p:a[5],w:a[6],l:a[7],tip:a[8]});
+}));
+function pjStN(w,y,p){let n=Math.max(6,Math.round(w*YARN[y].g/10));if(p=="r"&&n%2)n++;if(p=="s"&&n%2==0)n++;return n}
+function pjRows(l,y,p){return Math.max(4,Math.round(l*YARN[y].g*PATI[p].rw/10))}
+function pjBuild(pr,ov){
+ const y=pr.y,p=pr.p,Y=YARN[y],PT=PATI[p],f=pr.f;
+ let W=ov&&ov[0]>0?ov[0]:+pr.w,Ln=ov&&ov[1]>0?ov[1]:(f=="Q"?0:+pr.l);
+ const pcs=[];
+ const pc=(t,w,l,pp)=>{pp=pp||p;const o={t,w:Math.round(w),l:Math.round(l),n:pjStN(w,y,pp),r:pjRows(l,y,pp)};pcs.push(o);return o};
+ const st=[];
+ const S1="Önce 10 × 10 cm deneme parçası ör ve ilmek/sıra sayını ölç (Ders 13). Aşağıdaki sayılar ortalama bir ele göre hesaplandı; elin sıkı ya da gevşekse sayılar değişir.";
+ const tail="İp uçlarını ip iğnesiyle örgünün arkasına gizle. Parçayı nemli bir bezle hafifçe düzeltip kurut.";
+ const hz="Hazırlık: "+Y.n+" ve "+Y.nd+" şiş"+(f=="R"?" al.":", ip iğnesi al.");
+ let sub="";
+ if(f=="R"){const a=pc("",W,Ln);
+  st.push(hz,S1,a.n+" ilmek at (Ders 4).",PT.how,"Parça "+a.l+" cm olana kadar ör (yaklaşık "+a.r+" sıra). Ara sıra ölç; örgüyü germeden, doğal haliyle ölç.","İlmekleri gevşek kapat (Ders 11). Sıkı kaparsan kenar büzülür.",tail);
+ }else if(f=="Z"){const a=pc("",W,Ln);
+  st.push(hz,S1,a.n+" ilmek at (Ders 4).",PT.how,"Parça "+a.l+" cm olana kadar ör (yaklaşık "+a.r+" sıra).","İlmekleri gevşek kapat (Ders 11).","İki kısa ucu ip iğnesiyle yan yana dik: uçları yan yana getir, iki taraftan sırayla ilmek halkalarını zigzag geçir, hafifçe çek. Böylece halka olur.",tail);
+ }else if(f=="T"){const a=pc("",W+2,Ln);
+  st.push(hz,S1,a.n+" ilmek at (Ders 4). Dikiş payı için 2 cm eklendi.",PT.how,"Parça "+a.l+" cm olana kadar ör (yaklaşık "+a.r+" sıra).","İlmekleri gevşek kapat (Ders 11).","Uzun kenarları ip iğnesiyle yan yana dik; dikiş içte kalsın. İki ucu açık bir tüp oldu.",tail);
+ }else if(f=="F"){const a=pc("",W+2,Ln*2+1);
+  st.push(hz,S1,a.n+" ilmek at (Ders 4).",PT.how,"Parça "+a.l+" cm olana kadar ör (yaklaşık "+a.r+" sıra). Katlanacağı için bitmiş boyun iki katıdır.","İlmekleri gevşek kapat (Ders 11).","Parçayı ortadan ikiye kat. Yan kenarları ip iğnesiyle dik; üst kısım açık kalsın.",tail);
+ }else if(f=="P"){const a=pc("1. parça",W+2,Ln);pcs.push(Object.assign({},a,{t:"2. parça"}));
+  st.push(hz,S1,a.n+" ilmek at (Ders 4).",PT.how,"Parça "+a.l+" cm olana kadar ör (yaklaşık "+a.r+" sıra). Aynı parçadan iki tane ör.","İlmekleri gevşek kapat (Ders 11).","İki parçayı üst üste koy; üç kenarı ip iğnesiyle dik, içine yastık koy, dördüncü kenarı da dik.",tail);
+ }else if(f=="H"){const w0=W*0.9,bd=5;let n=pjStN(w0,y,"r");if(p=="s"&&n%2==0)n++;
+  const b={t:"ribana kenar",w:Math.round(w0),l:bd,n,r:pjRows(bd,y,"r")},bo={t:"gövde",w:Math.round(w0),l:Math.round(Ln-bd),n,r:pjRows(Math.max(1,Ln-bd),y,p)};pcs.push(b,bo);
+  st.push(hz,"Kafa çevreni mezura ile ölç. Bu sayılar "+W+" cm için hesaplandı. Deneme parçası ör ve ölçüyü kontrol et (Ders 13).",n+" ilmek at (Ders 4).","İlk "+bd+" cm ribana ör: her sırada 1 düz, 1 ters (Ders 10).",(p=="r"?"Ribana ile devam et":PT.n+" ile devam et")+": toplam boy "+Ln+" cm olana kadar ör (yaklaşık "+(b.r+bo.r)+" sıra). "+PT.how,"Son sırayı ördükten sonra ipi 40 cm bırakıp kes. İp iğnesine geçir; şişteki tüm ilmeklerin içinden sırayla geçir, ilmekleri şişten çıkar. İpi sıkıca çek, tepe kapanır; düğümle.","İki uzun kenarı ip iğnesiyle dik; ribana kısmından başla, desen eşleşsin.","İstersen tepeye ponpon bağla.",tail);
+  sub="Kafa çevresi: "+W+" cm";
+ }else if(f=="G"||f=="g"){const a=pc("",W+2,Ln),open=f=="g";
+  st.push(hz,"Elinin avuç çevresini mezura ile ölç. Sayılar "+W+" cm için hesaplandı. Deneme parçası ör (Ders 13).",a.n+" ilmek at (Ders 4).","İlk 4 cm ribana ör (1 düz 1 ters, Ders 10). Sonra "+PT.n+" ile devam et. "+PT.how,"Parça "+a.l+" cm olana kadar ör (yaklaşık "+a.r+" sıra). İpi gevşek kapat (Ders 11).",open?"Uzun kenarları ip iğnesiyle dik; bileklikten 4 cm yukarıdan başlayıp 5 cm açık bırak: başparmak deliği. Üst kısım açık kalır.":"Uzun kenarları ip iğnesiyle dik; bileklikten 4 cm yukarıdan başlayıp 5 cm açık bırak: başparmak deliği. Üst kenarı ip iğnesiyle büz ve kapat.","Başparmak deliğinin kenarını ip iğnesiyle ince bir dikişle toparla.",tail);
+  sub=open?"Parmaksız model":"Parmaklar birleşik, başparmak için delik var";
+ }else if(f=="K"){const L2=Ln+8,a=pc("",W+2,L2);
+  st.push(hz,"Ayak çevresini ve ayak boyunu ölç. Sayılar "+W+" cm çevre, "+Ln+" cm ayak boyu için hesaplandı. Deneme parçası ör (Ders 13).",a.n+" ilmek at (Ders 4).",PT.how,"Parça "+a.l+" cm olana kadar ör (yaklaşık "+a.r+" sıra). Ayak boyu + bilek payı 8 cm.","İlmekleri gevşek kapat (Ders 11).","Uzun kenarı ip iğnesiyle dik; tüp olur. Ayak ucu olacak kısmı ip iğnesiyle büzüp kapat. Topuk için tüpü kırarak ayağa göre dik. Bu kolay model topuksuz tüp çorap gibidir.",tail);
+  sub="Topuk şekli yok, basit tüp";
+ }else if(f=="V"||f=="Y"||f=="A"){
+  const C=W,body=C/2+4,sl=Math.round(C*.3),sll=Math.round(C*.45),ne=Math.round(C*.2),sh=Math.round((body-ne)/2),arm=Math.round(C*.22);
+  if(f=="A"){pc("arka",body,Ln);pc("sağ ön",C/4+2,Ln);pc("sol ön",C/4+2,Ln)}else{pc("arka",body,Ln);pc("ön",body,Ln)}
+  if(f!="Y"){const k=pc("kol",sl,sll);pcs.push(Object.assign({},k,{t:"2. kol"}))}
+  const k=pcs[pcs.length-1];
+  st.push(hz,"Göğüs çevreni ölç. Sayılar "+C+" cm için, "+Ln+" cm boy için hesaplandı. Mutlaka deneme parçası ör (Ders 13): kazakta ölçü hatası pahalıya patlar.",
+   "Arka parça: "+pcs[0].n+" ilmek at, "+pcs[0].w+" cm genişlik. "+PT.how+" "+Ln+" cm olana kadar ör (yaklaşık "+pcs[0].r+" sıra), kapat.",
+   f=="A"?"İki ön parça: her biri "+pcs[1].n+" ilmek, "+pcs[1].w+" cm genişlik. Aynı boya kadar ör (yaklaşık "+pcs[1].r+" sıra) ve kapat.":"Ön parça: arka parçanın aynısı; "+pcs[1].n+" ilmek, yaklaşık "+pcs[1].r+" sıra.");
+  if(f=="Y"){
+   st.push("Omuz dikişleri: iki parçanın üst kenarlarını "+sh+" cm omuz uzunluğunda yan yana getirip dik, ortada "+ne+" cm boyun açıklığı kalsın.","Yan dikişler: gövdenin yan kenarlarını eteklikten başlayıp yukarı doğru dik; üstten "+arm+" cm açık bırak (kol delikleri).","İsteğe bağlı olarak boyun ve kol deliklerinin kenarlarına 1–2 sıra ribana ör.",tail);
+  }else{
+   st.push("Kollar: "+sl+" cm genişlik, "+sll+" cm uzunlukta iki dikdörtgen ör ("+k.n+" ilmek, yaklaşık "+k.r+" sıra). İkisini de aynı ör.","Omuz dikişleri: ön ve arka parçanın üst kenarlarını "+sh+" cm omuz uzunluğunda yan yana dik, ortada "+ne+" cm boyun açıklığı bırak.","Kolları takma: omuz dikişinin dış ucundan başlayıp ön ve arka kenarda aşağıya doğru "+Math.round(sl/2)+" cm işaretle (toplam "+sl+" cm). Kolun uzun üst kenarını bu aralığa dik.","Yan ve kol altı dikişlerini bir hamlede dik (etekten kol ağzına). İstersen boyun için ribana sıralar ör.",tail);
+  }
+  sub="Göğüs çevresi: "+C+" cm";
+ }else if(f=="N"){
+  const a=pc("1. parça",W,Ln);pcs.push(Object.assign({},a,{t:"2. parça"}));
+  st.push(hz,S1,"Her parça için "+a.n+" ilmek at (Ders 4).",PT.how,"Parça "+a.l+" cm olana kadar ör (yaklaşık "+a.r+" sıra), kapat. Aynı parçadan iki tane ör.","İki parçayı uzun kenarlarından yan yana getir. Uzun kenarın ortasında 24 cm boyun açıklığı bırakıp iki uçtan (omuzları) dik. Giyince açıklıktan kafayı geçir.",tail);
+  sub="Boyun açıklığı yaklaşık 24 cm";
+ }else if(f=="Q"){
+  const q=pr.l.split("x"),N=+q[0],M=+q[1],cnt=N*M,qw=ov&&ov[0]>0?ov[0]:+pr.w;
+  const a=pc("her kare",qw,qw);for(let i=1;i<cnt;i++)pcs.push(a);
+  st.push(hz,S1,"Bir kare: "+a.n+" ilmek at (Ders 4). "+PT.how+" "+qw+" cm olana kadar ör (yaklaşık "+a.r+" sıra) ve kapat (Ders 11).","Toplam "+cnt+" kare ör. Günde 1–2 kare yeter; sıkılmadan ilerlersin.","Kareleri "+N+" × "+M+" dizip yerleştir; hepsi aynı büyüklükte olsun. Gerekirse karelerin kenarını nemlendirip düzelt.","Satır satır dik: önce her satırın karelerini yan yana birleştir, sonra satırları üst üste dik.","İp uçlarını gizle. İstersen etrafına 2–3 sıra düz örgü kenar ekle.");
+  sub=N+" × "+M+" = "+cnt+" kare, her biri "+qw+" × "+qw+" cm";
+  W=N*qw;Ln=M*qw;
+ }
+ let ar=0,sts=0;pcs.forEach(o=>{ar+=o.w*o.l;sts+=o.n*o.r});
+ const gr=Math.max(25,Math.ceil(ar*Y.f*PT.fm*1.1/25)*25);
+ const min=Math.round(sts/[7,10,13,16][pr.lvl]);
+ const need=new Set([0,1,2,3,5,10]);PT.ls.forEach(x=>need.add(x));
+ if(pr.lvl>=1)need.add(6);if(pr.lvl>=2)need.add(12);if(pr.lvl>=3){need.add(13);need.add(14)}
+ return {st,pcs,gr,min,need:[...need].sort((a,b)=>a-b),mats:Y.n+" · yaklaşık "+gr+" g · "+Y.nd+" şiş"+(f!="R"?" · ip iğnesi":""),cast:pcs[0].n+" ilmek"+(pcs.length>1&&f!="Q"?" (ilk parça)":""),size:({Q:W+" × "+Ln+" cm",H:"Kafa çevresi "+W+" cm, boy "+Ln+" cm",V:"Göğüs "+W+" cm, boy "+Ln+" cm",Y:"Göğüs "+W+" cm, boy "+Ln+" cm",A:"Göğüs "+W+" cm, boy "+Ln+" cm",T:"Çevre "+W+" cm, boy "+Ln+" cm",Z:"Genişlik "+W+" cm, çevre "+Ln+" cm",F:"Bitmiş: "+W+" × "+Ln+" cm",P:"Her yüz "+W+" × "+Ln+" cm",G:"Avuç çevresi "+W+" cm, boy "+Ln+" cm",g:"Avuç çevresi "+W+" cm, boy "+Ln+" cm",K:"Ayak çevresi "+W+" cm, ayak boyu "+Ln+" cm",N:"Her parça "+W+" × "+Ln+" cm"})[f]||W+" × "+Ln+" cm",sub,W,Ln,editable:["R","Z","T","F","P","H","N","Q"].includes(f)};
+}
+function pjFmtTime(min,per){
+ const h=min/60,t=h<1.5?"yaklaşık "+Math.max(10,Math.round(min/10)*10)+" dakika":"yaklaşık "+(h<10?(Math.round(h*2)/2).toString().replace(".",","):Math.round(h))+" saat";
+ const d=Math.max(1,Math.ceil(min/Math.max(5,+per||15)));return {t,d,dt:d>45?"yaklaşık "+Math.round(d/30)+" ay":d+" gün"};
+}
+function pjReady(b){return b.need.every(i=>S.done.includes(i)||S.skip.includes(i))}
+function pjSt(id){return (S.mp[id]||{}).s||0}
+const PJST=["","⭐ Yapacağım","🧶 Yapıyorum","✅ Bitti"];
+const PJC={};
+function pjB(pr){return PJC[pr.id]||(PJC[pr.id]=pjBuild(pr))}
+function pjCatName(c){return PCATS[c]||c}
+function pjCard(pr){
+ const b=pjB(pr),s=pjSt(pr.id),tm=pjFmtTime(b.min,goalMin()),miss=b.need.filter(i=>!(S.done.includes(i)||S.skip.includes(i))).length;
+ return `<button class="road" data-pj="${pr.id}"><div class="dot">${pr.e}</div><div><b>${esc(pr.n)}${s?`<span class="tag">${PJST[s]}</span>`:""}</b><small>${PLV[pr.lvl]} · ${b.gr} g · ${tm.t}${miss?` · 🔒 ${miss} ders eksik`:" · ✓ hazırsın"}</small></div></button>`;
+}
+const PTIER=["Kolay","Orta","Zor"],PTD=["Önce bunları dene: en kolay olanlar","Biraz alışınca: orta zorlukta","Kendine güveniyorsan: bu kategorinin en zorları"];
+(function(){Object.keys(PCATS).forEach(c=>{const l=PJ.filter(p=>p.cat==c).sort((x,y)=>(x.lvl*1e6+pjB(x).min)-(y.lvl*1e6+pjB(y).min)),n=l.length;l.forEach((p,i)=>p.tier=Math.min(2,Math.floor(i*3/n)))})})();
+function proj(){
+ if(V.pj)return pjDetail(V.pj);
+ if(V.pq==null)V.pq="";
+ const mine=PJ.filter(p=>pjSt(p.id)>0).length;
+ const bindList=()=>$("#pl").querySelectorAll("[data-pj]").forEach(b=>b.onclick=()=>{V.pj=b.dataset.pj;render();scrollTo(0,0)});
+ if(V.pseg=="mine"){
+  const list=PJ.filter(p=>pjSt(p.id)>0).sort((a,b)=>pjSt(b.id)-pjSt(a.id));
+  app.innerHTML=`<button class="back" id="bk">‹ Geri</button><h1>Projelerim</h1><p class="sub">Seçtiğin ve yaptığın projeler</p><div id="pl">${list.length?list.map(pjCard).join(""):`<div class="card"><p class="sub" style="margin:0">Henüz proje seçmedin. Geri dönüp bir kategori seç, sonra projeye girip ‘Yapacağım’ ya da ‘Yapıyorum’ diye işaretle.</p></div>`}</div>`;
+  $("#bk").onclick=()=>{V.pseg="";proj()};bindList();return;
+ }
+ if(!V.pcat){
+  app.innerHTML=`<h1>Ne örmek istiyorsun?</h1><p class="sub">Bir kategori seç. Sonra zorluğu seçeceksin, sana uygun projeler çıkacak.</p>
+  <input type="search" id="pq" placeholder="Doğrudan ara (örn. bere, çanta)…" value="${esc(V.pq)}" aria-label="Proje ara">
+  <div id="pg"></div>
+  ${mine?`<button class="btn ghost" id="mn" style="margin-top:12px">📌 Projelerim (${mine})</button>`:""}`;
+  const draw=()=>{
+   const q=norm(V.pq||"").trim();
+   if(q){const l=PJ.filter(p=>norm(p.n+" "+pjCatName(p.cat)).includes(q));$("#pg").innerHTML=`<div id="pl" style="margin-top:10px">${l.length?l.map(pjCard).join(""):'<div class="card"><p class="sub" style="margin:0">Bulunamadı.</p></div>'}</div>`;bindList();return}
+   $("#pg").innerHTML=`<div class="pg">${Object.entries(PCATS).map(([k,n])=>`<button class="pgc ${P.goal==k?"me":""}" data-pc="${k}"><span>${PROJ[k]?PROJ[k].e:"🧶"}</span><b>${n}</b><small>${PJ.filter(p=>p.cat==k).length} proje${P.goal==k?" · hedefin":""}</small></button>`).join("")}</div>`;
+   $("#pg").querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{V.pcat=b.dataset.pc;V.plv=null;proj();scrollTo(0,0)});
+  };
+  draw();$("#pq").oninput=e=>{V.pq=e.target.value;draw()};
+  if($("#mn"))$("#mn").onclick=()=>{V.pseg="mine";proj()};
+  return;
+ }
+ const cn=pjCatName(V.pcat),ce=PROJ[V.pcat]?PROJ[V.pcat].e:"🧶";
+ if(V.plv==null){
+  app.innerHTML=`<button class="back" id="bk">‹ Kategoriler</button><h1>${ce} ${esc(cn)}</h1><p class="sub">Zorluğu seç. Projeler bu kategoride kolaydan zora sıralanır.</p>
+  ${PTIER.map((t,i)=>{const c=PJ.filter(p=>p.cat==V.pcat&&p.tier==i).length;return `<button class="pgc wide" data-tl="${i}"><span>${["🌱","🌿","🌳"][i]}</span><div><b>${t}</b><small>${PTD[i]} · ${c} proje</small></div></button>`}).join("")}
+  <button class="btn ghost" id="al" style="margin-top:6px">Hepsini göster (${PJ.filter(p=>p.cat==V.pcat).length})</button>`;
+  $("#bk").onclick=()=>{V.pcat=null;proj()};
+  app.querySelectorAll("[data-tl]").forEach(b=>b.onclick=()=>{V.plv=+b.dataset.tl;proj();scrollTo(0,0)});
+  $("#al").onclick=()=>{V.plv=-1;proj();scrollTo(0,0)};
+  return;
+ }
+ const list=PJ.filter(p=>p.cat==V.pcat&&(V.plv<0||p.tier==V.plv));
+ app.innerHTML=`<button class="back" id="bk">‹ Zorluğu değiştir</button><h1>${ce} ${esc(cn)}</h1><p class="sub">${V.plv<0?"Tüm projeler":PTIER[V.plv]+" projeler"} · ${list.length} proje</p>
+ <div class="hs">${[[-1,"Hepsi"],[0,"Kolay"],[1,"Orta"],[2,"Zor"]].map(x=>`<button class="chip ${V.plv==x[0]?"sel":""}" data-pl="${x[0]}">${x[1]}</button>`).join("")}</div>
+ <div id="pl" style="margin-top:6px">${list.map(pjCard).join("")}</div>
+ <button class="btn ghost" id="oc" style="margin-top:6px">Başka kategori seç</button>`;
+ $("#bk").onclick=()=>{V.plv=null;proj()};
+ $("#oc").onclick=()=>{V.pcat=null;V.plv=null;proj();scrollTo(0,0)};
+ app.querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>{V.plv=+b.dataset.pl;proj()});
+ bindList();
+}
+function pjDetail(id){
+ const pr=PJ.find(x=>x.id==id);
+ if(!pr){V.pj=null;return proj()}
+ const m=S.mp[id]=S.mp[id]||{s:0,c:{},o:null,n:""};
+ const b=pjBuild(pr,m.o),tm=pjFmtTime(b.min,goalMin()),ok=pjReady(b),done=b.st.filter((_,i)=>m.c[i]).length;
+ const miss=b.need.filter(i=>!(S.done.includes(i)||S.skip.includes(i)));
+ const q=pr.f=="Q";
+ app.innerHTML=`<button class="back" id="bk">‹ Projelere dön</button>
+ <h1>${pr.e} ${esc(pr.n)}</h1><p class="sub">${esc(pjCatName(pr.cat))} · ${PLV[pr.lvl]} · ${PATI[pr.p].n}</p>
+ <div class="seg">${[1,2,3].map(i=>`<button data-ps="${i}" class="${m.s==i?"on":""}">${PJST[i]}</button>`).join("")}</div>
+ <div class="card"><div class="kv"><span>Malzeme</span><span style="text-align:right">${esc(b.mats)}</span></div>
+  <div class="kv"><span>Başlangıç</span><span style="text-align:right">${esc(b.cast)}</span></div>
+  <div class="kv"><span>Ölçü</span><span style="text-align:right">${esc(b.size)}</span></div>
+  ${b.sub&&!q?`<div class="kv"><span>Not</span><span style="text-align:right">${esc(b.sub)}</span></div>`:""}
+  ${q?`<div class="kv"><span>Kareler</span><span style="text-align:right">${esc(b.sub)}</span></div>`:""}
+  <div class="kv"><span>Tahmini süre</span><span style="text-align:right">${tm.t}<br><small class="sub">günde ${goalMin()} dk ile ${tm.dt}</small></span></div>
+  ${(b.pcs.length>1&&!q)?`<div class="kv"><span>Parçalar</span><span style="text-align:right">${b.pcs.map(o=>`${esc(o.t)}: ${o.n} ilmek, ${o.r} sıra`).join("<br>")}</span></div>`:""}
+  <small class="sub">Süre, miktar ve ilmek sayıları tahminidir; senin elin, ipin ve şişin farklı olabilir. Önce deneme parçası ör.</small></div>
+ ${miss.length?`<div class="warn">📚 Bu projeye başlamadan önce şu dersleri bitirmeni öneririm:<div class="chips">${miss.map(i=>{const l=L.find(x=>x.id==i);return `<button class="chip" data-ls="${i}">${l.ic} ${esc(l.t)}</button>`}).join("")}</div></div>`:`<div class="tipbox">✅ Bu proje için gereken tüm dersleri tamamladın. Başlayabilirsin!</div>`}
+ <div class="tipbox">💡 ${esc(pr.tip)}</div>
+ ${b.editable?`<div class="card" style="margin-top:12px"><b>📏 Ölçülerini ayarla</b>
+  <div class="row" style="gap:10px;margin-top:8px"><label class="fld" style="flex:1"><small class="sub">${q?"Kare boyu (cm)":pr.f=="H"?"Kafa çevresi (cm)":(pr.f=="T"?"Çevre (cm)":"Genişlik (cm)")}</small><input type="text" inputmode="decimal" id="ow" value="${esc(String(m.o&&m.o[0]||pr.w))}"></label>
+  ${q?"":`<label class="fld" style="flex:1"><small class="sub">Boy (cm)</small><input type="text" inputmode="decimal" id="ol" value="${esc(String(m.o&&m.o[1]||pr.l))}"></label>`}</div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="ok">Hesapla</button><button class="btn ghost" id="rz">Sıfırla</button></div></div>`:""}
+ <h3>Adımlar</h3>
+ <div class="card"><div class="bar"><i style="width:${Math.round(done/b.st.length*100)}%"></i></div><small class="sub">${done} / ${b.st.length} adım</small>
+  ${b.st.map((x,i)=>`<label class="chk"><input type="checkbox" data-i="${i}" ${m.c[i]?"checked":""}><span>${esc(x)}</span></label>`).join("")}</div>
+ <h3>📝 Notlarım</h3><textarea id="pn" placeholder="İp markası, şiş numarası, kaç sıra ördüğün gibi notlarını yaz…">${esc(m.n||"")}</textarea>
+ <div style="height:10px"></div><button class="btn ghost" id="pa">🤖 Koça sor: bu projede takılırsam</button>`;
+ $("#bk").onclick=()=>{V.pj=null;render();scrollTo(0,0)};
+ app.querySelectorAll("[data-ps]").forEach(x=>x.onclick=()=>{
+  const v=+x.dataset.ps,old=m.s;m.s=m.s==v?0:v;save();
+  if(m.s==3&&old!=3){confetti();vib([60,40,60]);toast("Tebrikler! Projeyi bitirdin 🎉");checkBadges(true)}
+  pjDetail(id);
+ });
+ app.querySelectorAll("[data-ls]").forEach(x=>x.onclick=()=>openLesson(+x.dataset.ls));
+ app.querySelectorAll(".chk input").forEach(x=>x.onchange=()=>{m.c[+x.dataset.i]=x.checked;if(x.checked&&m.s==0)m.s=2;save();if(x.checked)vib(20);pjDetail(id)});
+ $("#pn").oninput=e=>{m.n=e.target.value.slice(0,2000);save()};
+ $("#pa").onclick=()=>{V.pj=null;V.tab="coach";render();send("Projem: "+pr.n+". Bu projede nasıl ilerleyeyim, nelere dikkat etmeliyim?")};
+ if(b.editable){
+  $("#ok").onclick=()=>{
+   const nm=s=>parseFloat(String(s).replace(",","."))||0;
+   const w=nm($("#ow").value),l=$("#ol")?nm($("#ol").value):0;
+   if(w<3||w>300||($("#ol")&&(l<3||l>400))){toast("Ölçüyü cm olarak, makul bir sayı yaz");return}
+   m.o=[w,l];save();pjDetail(id);
+  };
+  $("#rz").onclick=()=>{m.o=null;save();pjDetail(id)};
+ }
+}
 
 /* ================= DURUM ================= */
 const P={name:"",exp:null,goal:null,hand:"sag",mats:null,time:null,big:false,theme:"dark"};
-const S={done:[],skip:[],rows:0,goal:0,checks:{},onboarded:false,days:{},totMin:0,totRows:0,coachN:0,badges:[],chat:[],pj:{}};
+const S={done:[],skip:[],rows:0,goal:0,checks:{},onboarded:false,days:{},totMin:0,totRows:0,coachN:0,badges:[],chat:[],pj:{},mp:{}};
 let V={tab:"home",open:null,step:0,ob:-1,quiz:[],qi:0,qs:0,seg:"lessons",from:"home",tm:{dur:600,left:600,run:false,end:0},typing:false};
 let tmInt=null;
 try{
@@ -403,7 +782,7 @@ function streak(){
  return n;
 }
 function doneToday(){const a=S.days[today()];return !!a&&(a.m>0||a.l>0||a.r>0)}
-function xp(){return S.done.length*50+(S.totRows||0)+(S.totMin||0)*2+(S.coachN||0)*2}
+function xp(){return Object.values(S.mp||{}).filter(x=>x&&x.s==3).length*100+S.done.length*50+(S.totRows||0)+(S.totMin||0)*2+(S.coachN||0)*2}
 const RANKS=["Acemi","Çırak","Örgücü","Usta Adayı","Usta","Büyük Usta"],XPT=[0,60,200,450,800,1300];
 function rank(){let r=0;XPT.forEach((t,i)=>{if(xp()>=t)r=i});return r}
 function checkBadges(announce){
@@ -428,7 +807,7 @@ function plan(){
 
 /* ================= KOÇ ================= */
 const AI_URL=(window.ILMEK_AI_URL||"https://empty-unit-3e41.rahimkeskin07.workers.dev/"); // Adres config.js dosyasında. Boşsa yerel koç çalışır.
-const AI_DAILY=200; // Bir kişinin günde en fazla kaç yapay zekâ sorusu soracağı
+const AI_DAILY=20; // Bir kişinin günde en fazla kaç yapay zekâ sorusu soracağı
 async function aiAsk(msg){
  if(!AI_URL)return null;
  const d=today();
@@ -624,7 +1003,7 @@ function finishOb(){
 
 /* ================= EKRANLAR ================= */
 function stopTimerUI(){if(tmInt){clearInterval(tmInt);tmInt=null}}
-const TABS=["home","learn","coach","practice","me"];let lastIdx=-1,lastXp=null,lastKey="";
+const TABS=["home","learn","proj","coach","practice","me"];let lastIdx=-1,lastXp=null,lastKey="";
 function anim(key,dir){
  if(key===lastKey){app.classList.remove("go");return}
  lastKey=key;app.dataset.dir=dir||"";
@@ -646,8 +1025,8 @@ function render(){
  if(V.open!==null)dir=V.dir||"";else if(lastIdx>=0&&idx!==lastIdx)dir=idx>lastIdx?"r":"l";
  V.dir="";lastIdx=idx;
  app.dataset.v=V.open!==null?"lesson":V.tab;
- if(V.open!==null)lessonView();else ({home,learn,coach,practice,me})[V.tab]();
- anim(cur+"|"+V.open+"|"+V.step+"|"+V.seg,dir);
+ if(V.open!==null)lessonView();else ({home,learn,proj,coach,practice,me})[V.tab]();
+ anim(cur+"|"+V.open+"|"+V.step+"|"+V.seg+"|"+(V.pj||""),dir);
 }
 function ring(p){const r=34,c=2*Math.PI*r;return `<div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#ffffff55" stroke-width="9"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="#fff" class="ringc" style="--c:${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" transform="rotate(-90 42 42)"/></svg><b>%${p}</b></div>`}
 function openLesson(id){V.vopen=!!VID[id];V.from=V.tab;V.open=id;V.step=0;render();scrollTo(0,0)}
@@ -674,7 +1053,9 @@ function home(){
   <div class="kv"><span>Başlangıç</span><span style="text-align:right">${esc(pr.cast)}</span></div>
   ${pr.len?`<div class="kv"><span>Boy</span><span>${esc(pr.len)}</span></div>`:""}
   <div class="tipbox">💡 ${esc(pr.tip)}</div>
+  <button class="btn ghost" id="mpj" style="margin-top:12px">🗂️ ${esc(PCATS[P.goal]||"Projeler")}: ${PJ.filter(p=>p.cat==P.goal).length} projeyi gör</button>
   <h3 style="margin-top:14px">📝 Proje notlarım</h3><textarea id="pn" placeholder="İp markası, şiş numarası, kaç sıra ördüğün gibi notlarını yaz…">${esc(S.note||"")}</textarea></div>`;
+ if($("#mpj"))$("#mpj").onclick=()=>{V.pcat=PCATS[P.goal]?P.goal:null;V.plv=null;V.pseg="";V.pj=null;V.pq="";V.tab="proj";render();scrollTo(0,0)};
  $("#pn").oninput=e=>{S.note=e.target.value.slice(0,2000);save()};
  if($("#st"))$("#st").onclick=()=>openLesson(nl.id);
  app.querySelectorAll(".chip").forEach(b=>b.onclick=()=>act(b.dataset.a));
@@ -876,12 +1257,12 @@ function me(){
  };
  $("#rs").onclick=()=>{
   if(!confirm("Tüm ilerlemen silinecek. Emin misin?"))return;
-  Object.assign(S,{done:[],skip:[],rows:0,goal:0,checks:{},onboarded:false,days:{},totMin:0,totRows:0,coachN:0,badges:[],chat:[],pj:{}});
+  Object.assign(S,{done:[],skip:[],rows:0,goal:0,checks:{},onboarded:false,days:{},totMin:0,totRows:0,coachN:0,badges:[],chat:[],pj:{},mp:{}});
   Object.assign(P,{name:"",exp:null,goal:null,hand:"sag",mats:null,time:null,big:false});applySize();save();V.ob=-1;render();
  };
 }
 [["welcome",()=>"w"],["obRender",()=>"ob"+V.ob],["quizRender",()=>"q"+V.qi],["finishOb",()=>"fin"]].forEach(([n,k])=>{const f=window[n];window[n]=function(){f.apply(this,arguments);anim(k(),"r")}});
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{V.tab=b.dataset.t;V.open=null;render();scrollTo(0,0)});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.t=="proj"&&V.tab=="proj"){if(V.pj)V.pj=null;else{V.pcat=null;V.plv=null;V.pseg=""}}V.tab=b.dataset.t;V.open=null;render();scrollTo(0,0)});
 applySize();applyTheme();$("#themeBtn").onclick=()=>{P.theme=themeNow()==="light"?"dark":"light";save();applyTheme();render()};checkBadges(false);render();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
 </script>
