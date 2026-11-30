@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#0b1530">
 <link rel="manifest" href="manifest.json">
 <script src="config.js"></script>
+<script src="videos.js"></script>
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -110,6 +111,18 @@ table.nt{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
 table.nt th,table.nt td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
 table.nt th{color:var(--mute);font-weight:600}
 #themeBtn{border:0;color:inherit;cursor:pointer;font:inherit;font-size:.95rem}
+
+.an{animation:3.4s ease-in-out infinite both}
+.insK{animation-name:insK}.insP{animation-name:insP}
+.draw{animation-name:draw;stroke-dasharray:100;stroke-dashoffset:0}
+.grow{animation-name:grow;transform-box:fill-box;transform-origin:center}
+.ghost{animation-name:ghost;opacity:0}
+@keyframes insK{0%{transform:translate(90px,40px)}40%,88%{transform:translate(0,0)}100%{transform:translate(90px,40px)}}
+@keyframes insP{0%{transform:translate(90px,-34px)}40%,88%{transform:translate(0,0)}100%{transform:translate(90px,-34px)}}
+@keyframes draw{0%{stroke-dashoffset:100}50%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}
+@keyframes grow{0%{transform:scale(0)}45%,88%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes ghost{0%,25%{opacity:1;transform:none}60%,100%{opacity:0;transform:translate(40px,-14px)}}
+a.chip{text-decoration:none;display:inline-block}
 /* ---- animasyonlar ---- */
 #app.go[data-dir=r]{animation:slideR .3s cubic-bezier(.2,.8,.2,1) both}
 #app.go[data-dir=l]{animation:slideL .3s cubic-bezier(.2,.8,.2,1) both}
@@ -264,11 +277,11 @@ const L=[
 ],check:["Kısaltmaları okuyabiliyorum","Tekrar işaretini anlıyorum"]}
 ];
 const PROJ={
- atki:{n:"Atkı",e:"🧣",lvl:0,mats:"Kalın ip yaklaşık 200 g, 5–6 mm şiş",cast:"20 ilmek",len:"yaklaşık 150 cm",tip:"Hepsi düz örgü (kabarık, iki yüzü aynı) en kolayıdır. Kenarlar kıvrılmaz.",steps:["Malzemeni hazırla: 5–6 mm şiş ve kalın ip","20 ilmek at (Ders 3)","İstediğin boya gelene kadar her sırayı düz ör","İlmekleri kapat (Ders 10)","İp uçlarını gizle (Ders 11)"]},
- bere:{n:"Bere",e:"🧢",lvl:1,mats:"Orta kalınlıkta ip yaklaşık 100 g, 4–5 mm şiş, ip iğnesi",cast:"Kafa çevresi (cm) × 1,6 ilmek; çift sayı yap",len:"yaklaşık 20 cm",tip:"Önce ribana kenar (5 cm), sonra jarse. Düz şişle örersen kenarlar sonda dikilir.",steps:["Kafa çevreni ölç","İlmek at, 5 cm ribana ör (Ders 9)","Jarse ile 15 cm devam et (Ders 8)","Üst kısmı ipe geçirip topla, kenarı dik","Uçları gizle (Ders 11)"]},
+ atki:{n:"Atkı",e:"🧣",lvl:0,mats:"Kalın ip yaklaşık 200 g, 5–6 mm şiş",cast:"20 ilmek",len:"yaklaşık 150 cm",tip:"Hepsi düz örgü (kabarık, iki yüzü aynı) en kolayıdır. Kenarlar kıvrılmaz.",steps:["Malzemeni hazırla: 5–6 mm şiş ve kalın ip","20 ilmek at (Ders 4)","İstediğin boya gelene kadar her sırayı düz ör","İlmekleri kapat (Ders 11)","İp uçlarını gizle (Ders 12)"]},
+ bere:{n:"Bere",e:"🧢",lvl:1,mats:"Orta kalınlıkta ip yaklaşık 100 g, 4–5 mm şiş, ip iğnesi",cast:"Kafa çevresi (cm) × 1,6 ilmek; çift sayı yap",len:"yaklaşık 20 cm",tip:"Önce ribana kenar (5 cm), sonra jarse. Düz şişle örersen kenarlar sonda dikilir.",steps:["Kafa çevreni ölç","İlmek at, 5 cm ribana ör (Ders 10)","Jarse ile 15 cm devam et (Ders 9)","Üst kısmı ipe geçirip topla, kenarı dik","Uçları gizle (Ders 12)"]},
  patik:{n:"Eldiven / patik",e:"🧤",lvl:2,mats:"İnce ip, 3,5–4 mm şiş",cast:"Bedene göre",len:"",tip:"Bu işler bir başlangıç için zordur. Önce atkı ve bere ile pratik yapmanı öneririm.",steps:["Önce atkı ya da bere ile pratik yap","Jarse ve ribana iyice oturunca eldiven desenine geç","Parmak kısmı için ayrı ders ekleyeceğiz"]},
  battaniye:{n:"Battaniye",e:"🛏️",lvl:1,mats:"Kalın ip 600 g+, 8 mm şiş",cast:"Küçük karelerle başla (20 ilmek)",len:"Kareleri birleştir",tip:"Küçük kare parçalar örüp sonra birleştirmek, tek parça büyük örgüden çok daha az yorucudur.",steps:["20 ilmek at, 20 sıra düz ör: bir kare oldu","İstediğin kadar kare ör","Kareleri iğne ile birleştir","Kenarı ribana ya da düz örgü ile çerçevele"]},
- kazak:{n:"Kazak / hırka",e:"🧥",lvl:3,mats:"Bedene göre yüksek miktarda ip",cast:"Desene göre",len:"",tip:"Kazak, ilmek ve ölçü hesabı gerektirir. Önce bere ya da atkı ile başlamanı öneririm.",steps:["Önce atkı ve bere ile temel becerileri geliştir","Örgü ölçünü al (Ders 12)","Basit bir kazak deseni seç ve oku (Ders 14)","Artırma ve azaltmayı öğren (Ders 13)"]},
+ kazak:{n:"Kazak / hırka",e:"🧥",lvl:3,mats:"Bedene göre yüksek miktarda ip",cast:"Desene göre",len:"",tip:"Kazak, ilmek ve ölçü hesabı gerektirir. Önce bere ya da atkı ile başlamanı öneririm.",steps:["Önce atkı ve bere ile temel becerileri geliştir","Örgü ölçünü al (Ders 13)","Basit bir kazak deseni seç ve oku (Ders 15)","Artırma ve azaltmayı öğren (Ders 14)"]},
  bebek:{n:"Bebek hediyesi",e:"🍼",lvl:1,mats:"Yumuşak, yıkanabilir ip 150 g, 4–5 mm şiş",cast:"60 ilmek",len:"Kare, 60 × 60 cm",tip:"Bebek için akrilik ya da pamuk ip seç, yıkanabilir olsun. Tüylü ya da kopan lifli ip kullanma.",steps:["60 ilmek at","Kenarda 4 ilmek düz, ortada jarse ya da hepsi düz ör","60 cm olana kadar devam et","İlmekleri kapa, uçları gizle"]},
  ogren:{n:"Sadece öğrenmek istiyorum",e:"📚",lvl:0,mats:"Orta kalınlıkta ip, 5 mm şiş",cast:"20 ilmek",len:"Deneme parçası (20×20 cm)",tip:"Küçük bir deneme parçası örmek, hem sana hem dersine yeter.",steps:["20 ilmek at","20 sıra düz, 20 sıra jarse ör","İlmekleri kapat ve kendini kontrol et"]}
 };
@@ -516,19 +529,19 @@ function dia(pose){
  const cs=getComputedStyle(document.documentElement),Y=cs.getPropertyValue("--acc").trim(),N=cs.getPropertyValue("--needle").trim(),LF=cs.getPropertyValue("--loop").trim(),MU=cs.getPropertyValue("--mute").trim();
  const nd=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${N}" stroke-width="9" stroke-linecap="round"/>`;
  const st=(cx,cy)=>`<ellipse cx="${cx}" cy="${cy}" rx="10" ry="15" fill="none" stroke="${Y}" stroke-width="5"/>`;
- const lp=(cx,cy)=>`<ellipse cx="${cx}" cy="${cy}" rx="13" ry="8" fill="${LF}" stroke="${Y}" stroke-width="5"/>`;
+ const lp=(cx,cy,c)=>`<ellipse class="${c||""}" cx="${cx}" cy="${cy}" rx="13" ry="8" fill="${LF}" stroke="${Y}" stroke-width="5"/>`;
  let s=`<text x="8" y="16" font-size="11" fill="${MU}">Sol şiş</text><text x="150" y="132" font-size="11" fill="${MU}">Sağ şiş</text>`;
  s+=nd(10,50,168,50);
- if(pose=="offK"){s+=st(115,50)+st(90,50)+nd(236,92,110,66)+lp(134,72)}
+ if(pose=="offK"){s+=st(115,50)+st(90,50)+`<g class="an ghost">${st(140,50)}</g>`+nd(236,92,110,66)+lp(134,72)}
  else{
   s+=st(140,50)+st(115,50)+st(90,50);
-  if(pose=="insertK")s+=nd(236,98,126,58);
-  else if(pose=="insertP")s+=nd(236,20,126,44);
-  else if(pose=="wrapK")s+=nd(236,98,126,58)+`<path d="M170 20 C110 24 100 78 160 86" fill="none" stroke="${Y}" stroke-width="4" stroke-dasharray="6 5"/>`;
-  else if(pose=="pullK")s+=nd(236,98,126,58)+lp(136,64);
-  else if(pose=="pullP")s+=nd(236,20,126,44)+lp(136,38);
+  if(pose=="insertK")s+=`<g class="an insK">${nd(236,98,126,58)}</g>`;
+  else if(pose=="insertP")s+=`<g class="an insP">${nd(236,20,126,44)}</g>`;
+  else if(pose=="wrapK")s+=nd(236,98,126,58)+`<path class="an draw" pathLength="100" d="M170 20 C110 24 100 78 160 86" fill="none" stroke="${Y}" stroke-width="4" stroke-linecap="round"/>`;
+  else if(pose=="pullK")s+=nd(236,98,126,58)+lp(136,64,"an grow");
+  else if(pose=="pullP")s+=nd(236,20,126,44)+lp(136,38,"an grow");
  }
- return `<svg class="dia" viewBox="0 0 240 140" role="img" aria-label="Şematik çizim">${s}</svg><small class="sub">Şematik çizim. Yönleri anlamana yardım eder.</small>`;
+ return `<svg class="dia" viewBox="0 0 240 140" role="img" aria-label="Animasyonlu şematik çizim">${s}</svg><small class="sub">Animasyon tekrar tekrar oynar. Şematik çizimdir, yönleri anlamana yardım eder.</small>`;
 }
 
 /* ================= KARŞILAMA ================= */
@@ -637,7 +650,7 @@ function render(){
  anim(cur+"|"+V.open+"|"+V.step+"|"+V.seg,dir);
 }
 function ring(p){const r=34,c=2*Math.PI*r;return `<div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#ffffff55" stroke-width="9"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="#fff" class="ringc" style="--c:${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" transform="rotate(-90 42 42)"/></svg><b>%${p}</b></div>`}
-function openLesson(id){V.from=V.tab;V.open=id;V.step=0;render();scrollTo(0,0)}
+function openLesson(id){V.vopen=!!VID[id];V.from=V.tab;V.open=id;V.step=0;render();scrollTo(0,0)}
 function home(){
  const pr=PROJ[P.goal],nl=nextLesson(),p=pct();
  const hr=new Date().getHours(),gr=hr<12?"Günaydın":hr<18?"İyi günler":"İyi akşamlar";
@@ -695,7 +708,7 @@ function toolsHTML(){
  <div class="grid2">${fld("ts","10 cm’de ilmek",T.sts)}${fld("tr","10 cm’de sıra",T.rows)}${fld("tw","İstenen genişlik (cm)",T.w)}${fld("th","İstenen boy (cm)",T.h)}</div>
  <label class="chk"><input type="checkbox" id="te" ${T.even?"checked":""}><span>İlmek sayısı çift olsun (ribana için)</span></label>
  <div class="tipbox" id="tres"></div>
- <small class="sub">Örgü ölçünü bilmiyorsan Ders 12’deki deneme parçasını ör. Sonuçlar tahminidir.</small></div>
+ <small class="sub">Örgü ölçünü bilmiyorsan Ders 13’deki deneme parçasını ör. Sonuçlar tahminidir.</small></div>
  <div class="card"><b>🥢 Şiş numarası çevirici</b><table class="nt"><tr><th>mm</th><th>ABD</th><th>İngiltere</th></tr>${NEEDLES.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>
  <small class="sub">Yabancı desenlerde numara farklı yazılabilir. Satın almadan önce mm değerini kontrol et. Üreticiye göre küçük farklar olabilir.</small></div>
  <div class="card"><b>⏰ Günlük hatırlatıcı</b><p class="sub" style="margin-top:6px">Her gün seçtiğin saatte telefonunun takvimi seni uyarsın.</p>
@@ -727,21 +740,30 @@ function bindTools(){
   }catch(e){toast("İndirilemedi")}
  };
 }
+const VID=(window.ILMEK_VIDEOS||{});
+const LQ={0:"örgü için ip ve şiş seçimi",1:"örgü şişi ve ip tutma",2:"kayma ilmek nasıl yapılır şiş",3:"şişle ilmek atma yeni başlayanlar",4:"düz örgü nasıl örülür yeni başlayanlar",5:"örgüde ilmek sayma",6:"örgüde düşen ilmek nasıl toplanır",7:"ters örgü nasıl örülür",8:"jarse örgü nasıl örülür",9:"ribana örgü nasıl örülür",10:"şişle ilmek kapama",11:"örgüde yeni ip ekleme ip ucu gizleme",12:"örgü ölçüsü deneme parçası",13:"örgüde ilmek artırma azaltma",14:"örgü deseni nasıl okunur"};
+function vidHTML(id){
+ id=String(id);
+ if(/\.mp4($|\?)/i.test(id))return `<video controls playsinline preload="metadata" src="${esc(id)}" style="width:100%;border-radius:14px"></video>`;
+ return `<div style="position:relative;padding-top:56.25%"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&playsinline=1" title="Ders videosu" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:14px"></iframe></div><small class="sub" style="display:block;margin-top:6px">Video oynamıyorsa <a href="https://www.youtube.com/watch?v=${encodeURIComponent(id)}" target="_blank" rel="noopener" style="color:var(--acc)">YouTube’da aç</a>.</small>`;
+}
 function lessonView(){
  const l=L.find(x=>x.id==V.open),n=l.steps.length;
  if(V.step>=n)return lessonEnd(l);
  const s=l.steps[V.step],vis=s[3]||"";
  app.innerHTML=`<button class="back" id="bk">‹ Geri dön</button><small class="sub">${l.ic} ${esc(l.t)} · Adım ${V.step+1} / ${n}</small>
  <div class="bar"><i style="width:${(V.step+1)/n*100}%"></i></div>
+ ${V.vopen&&VID[l.id]?`<div class="card">${vidHTML(VID[l.id])}</div>`:""}
  <div class="card step-box">${vis.startsWith("p:")?dia(vis.slice(2)):`<div class="bigem">${vis}</div>`}
   <h2 style="margin-top:12px">${esc(s[0])}</h2><p style="text-align:left;font-size:1.05rem">${esc(s[1])}</p>
   ${s[2]?`<div class="warn">⚠️ ${esc(s[2])}</div>`:""}
   <div class="dots">${l.steps.map((_,i)=>`<i class="${i==V.step?"on":""}"></i>`).join("")}</div>
-  <div class="chips" style="justify-content:center"><button class="chip" id="sp">🔊 Sesli oku</button><button class="chip" id="ask">🤖 Koça sor</button></div></div>
+  <div class="chips" style="justify-content:center">${VID[l.id]?`<button class="chip" id="vd">🎬 ${V.vopen?"Videoyu gizle":"Dersin videosu"}</button>`:""}<button class="chip" id="sp">🔊 Sesli oku</button><button class="chip" id="ask">🤖 Koça sor</button></div></div>
  <div class="row"><button class="btn ghost" id="pv" ${V.step?"":"disabled"}>Geri</button><button class="btn" id="nx">${V.step==n-1?"Bitir":"İleri"}</button></div>`;
  $("#bk").onclick=()=>{try{speechSynthesis.cancel()}catch(e){}V.open=null;render()};
  $("#pv").onclick=()=>{V.dir="l";V.step--;render();scrollTo(0,0)};
  $("#nx").onclick=()=>{V.dir="r";V.step++;render();scrollTo(0,0)};
+ if(VID[l.id])$("#vd").onclick=()=>{V.vopen=!V.vopen;lessonView()};
  $("#sp").onclick=()=>speak(s[0]+". "+s[1]+(s[2]?" Dikkat: "+s[2]:""));
  $("#ask").onclick=()=>{try{speechSynthesis.cancel()}catch(e){}V.open=null;V.tab="coach";render();send(s[0]+" "+l.t)};
 }
