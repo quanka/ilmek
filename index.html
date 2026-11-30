@@ -427,8 +427,8 @@ function plan(){
 }
 
 /* ================= KOÇ ================= */
-const AI_URL=(window.ILMEK_AI_URL||""); // Adres config.js dosyasında. Boşsa yerel koç çalışır.
-const AI_DAILY=20; // Bir kişinin günde en fazla kaç yapay zekâ sorusu soracağı
+const AI_URL=(window.ILMEK_AI_URL||"https://empty-unit-3e41.rahimkeskin07.workers.dev/"); // Adres config.js dosyasında. Boşsa yerel koç çalışır.
+const AI_DAILY=200; // Bir kişinin günde en fazla kaç yapay zekâ sorusu soracağı
 async function aiAsk(msg){
  if(!AI_URL)return null;
  const d=today();
