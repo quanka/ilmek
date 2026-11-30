@@ -366,13 +366,23 @@ function plan(){
 }
 
 /* ================= KOÇ ================= */
-const AI_URL=""; // Gerçek yapay zekâ için kendi sunucu adresini buraya yaz. Boşsa yerel koç çalışır.
+const AI_URL=""; // Cloudflare Worker adresini tırnakların içine yapıştır. Boşsa yerel koç çalışır.
+const AI_DAILY=20; // Bir kişinin günde en fazla kaç yapay zekâ sorusu soracağı
 async function aiAsk(msg){
  if(!AI_URL)return null;
+ const d=today();
+ if(!S.aiDay||S.aiDay.d!==d)S.aiDay={d,n:0};
+ if(S.aiDay.n>=AI_DAILY)return null;
+ const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
  try{
-  const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:msg,profile:{exp:P.exp,goal:P.goal,hand:P.hand},progress:{done:S.done,rows:S.rows}})});
-  if(!r.ok)return null;const j=await r.json();return j&&j.reply?{t:j.reply,btns:[]}:null;
- }catch(e){return null}
+  const hist=S.chat.slice(-7,-1).map(m=>({role:m.r=="u"?"user":"assistant",content:String(m.t).slice(0,400)}));
+  const r=await fetch(AI_URL,{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({message:msg.slice(0,400),history:hist,profile:{exp:P.exp,goal:P.goal,hand:P.hand},nextLesson:(nextLesson()||{}).t||null})});
+  if(!r.ok)return null;
+  const j=await r.json();
+  if(!j||!j.reply)return null;
+  S.aiDay.n++;save();
+  return {t:String(j.reply).slice(0,1200),btns:[{l:"Bugün ne yapmalıyım?",a:"ask:bugün ne yapmalıyım"}]};
+ }catch(e){return null}finally{clearTimeout(to)}
 }
 const norm=s=>String(s).toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ş/g,"s").replace(/ç/g,"c").replace(/ğ/g,"g").replace(/ö/g,"o").replace(/ü/g,"u").replace(/[^a-z0-9 ]/g," ");
 const STOP=new Set(["nasil","icin","ile","bir","bu","su","ben","benim","var","yok","mi","mu","ve","da","de","ne","neden","niye","gibi","olur","oluyor"]);
@@ -656,6 +666,7 @@ function lessonEnd(l){
 function coach(){
  const msgs=S.chat.map(m=>`<div class="msg ${m.r}">${esc(m.t)}${m.btns&&m.btns.length?`<div class="chips">${m.btns.map(b=>`<button class="chip" data-a="${esc(b.a)}">${esc(b.l)}</button>`).join("")}</div>`:""}</div>`).join("");
  app.innerHTML=`<h1>🤖 Örgü Koçu</h1><p class="sub">Takıldığın yeri yaz, sana yol göstereyim.</p>
+ ${AI_URL?`<p class="sub" style="font-size:.8rem">Yapay zekâ koç açık. Yazdığın mesajlar cevap üretmek için bir sunucuya gönderilir.</p>`:""}
  <div class="chat">${msgs}${V.typing?`<div class="msg c">…</div>`:""}</div>
  <div class="chips" style="margin-bottom:6px">${SUG().map(b=>`<button class="chip" data-a="${esc(b.a)}">${esc(b.l)}</button>`).join("")}</div>
  <form class="sendrow" id="f"><input type="text" id="msg" placeholder="Bir şey sor…" aria-label="Koça mesaj" autocomplete="off"><button class="btn" type="submit">Gönder</button></form>`;
