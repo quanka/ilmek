@@ -156,6 +156,14 @@ nav button:active span{transform:scale(.8)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .hs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}.hs .chip{flex:none;white-space:nowrap;border:2px solid transparent}.chip.sel{background:var(--acc);color:var(--on-acc)}
 .pg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.pgc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 10px;text-align:center;cursor:pointer;color:var(--ink);font:inherit;transition:transform .12s}.pgc:active{transform:scale(.97)}.pgc span{display:block;font-size:2rem;margin-bottom:6px}.pgc b{display:block}.pgc small{display:block;color:var(--mute);margin-top:2px}.pgc.me{border-color:var(--acc)}.pgc.wide{display:flex;width:100%;gap:14px;align-items:center;text-align:left;margin-bottom:10px}.pgc.wide span{font-size:2rem;margin:0}
+.i{width:1.2em;height:1.2em;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;overflow:visible}
+nav button span .i{width:1.4rem;height:1.4rem}
+.bigem .i,.pgc span .i{color:var(--acc)}.bigem .i{width:1em;height:1em;stroke-width:1.5}.pgc span .i{width:1em;height:1em}
+.dot .i{width:1.35rem;height:1.35rem;color:var(--acc)}.dot.done .i{color:#fff}
+.bd span .i{width:1em;height:1em;color:var(--acc)}.opt .i{width:1.5em;height:1.5em;color:var(--acc)}
+.cf i .i{width:1.6rem;height:1.6rem}
+.pill .i{width:1.05em;height:1.05em;vertical-align:-.18em}
+.back+small{margin-left:10px}
 </style>
 </head>
 <body>
@@ -362,6 +370,155 @@ const BADGES=[
 ["🎁","İlk proje","Bir projeyi bitir",()=>Object.values(S.mp||{}).some(x=>x&&x.s==3)],
 ["🏅","3 proje","3 proje bitir",()=>Object.values(S.mp||{}).filter(x=>x&&x.s==3).length>=3]
 ];
+
+/* ================= İKONLAR (uygulamaya özel) ================= */
+const ICF='fill="currentColor" fill-opacity=".16" ';
+const ICONS={
+home:`<path ${ICF}d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>`,
+book:`<path ${ICF}d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M9 7h6M9 11h4"/><path d="M6 19h13"/>`,
+grid:`<rect ${ICF}x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect ${ICF}x="13" y="13" width="7" height="7" rx="2"/>`,
+coach:`<path ${ICF}d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M12 8.2l.9 2 2 .8-2 .9-.9 2-.9-2-2-.9 2-.8z"/>`,
+timer:`<circle ${ICF}cx="12" cy="13" r="8"/><path d="M12 9v4.5l3 1.5M9.5 2.5h5M12 2.5V5"/>`,
+user:`<circle ${ICF}cx="12" cy="8" r="4"/><path d="M4.5 21c0-4 3.4-6 7.5-6s7.5 2 7.5 6"/>`,
+yarn:`<clipPath id="yc"><circle cx="11" cy="12" r="8.5"/></clipPath><circle ${ICF}cx="11" cy="12" r="8.5"/><g clip-path="url(#yc)"><path d="M0 7c6 0 12 4 16 12M0 12.5c5 0 10 4 13 12M5 0c5 2 10 8 12 16M11 0c5 3 9 8 10 14"/></g><path d="M15.5 19.6c.8 2 3 2.6 4.4 1.4 1.1-1 .6-2.6-.8-2.6-.9 0-1.3.9-.8 1.5"/>`,
+flame:`<path ${ICF}d="M12 3c.8 3.6 5 5 5 10a5 5 0 0 1-10 0c0-2 .8-3.2 2-4.2.2 1.8 1 2.8 2.2 3.2C11 8.4 10.6 5.8 12 3z"/>`,
+star:`<path ${ICF}d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>`,
+sun:`<circle ${ICF}cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>`,
+moon:`<path ${ICF}d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>`,
+bag:`<path ${ICF}d="M5 8h14l1 13H4z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>`,
+hand:`<path ${ICF}d="M8 12.5V6.5a1.5 1.5 0 0 1 3 0V11m0-5.5a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.5a6 6 0 0 1-5-2.7L3.8 14.5a1.5 1.5 0 0 1 2.5-1.6L8 15"/>`,
+loop:`<path ${ICF}d="M12 4C8 4 5 6.5 5 9.5S8 15 12 15s7-2.5 7-5.5S16 4 12 4z"/><path d="M9.5 14.6L6.5 21M14.5 14.6L17.5 21"/>`,
+plusc:`<circle ${ICF}cx="12" cy="12" r="9"/><path d="M12 7.5v9M7.5 12h9"/>`,
+knit:`<path ${ICF}d="M5 4.5l7 14 7-14-3.5 0L12 12 8.5 4.5z"/>`,
+count:`<path d="M9 4L7.5 20M16.5 4L15 20M4 9h16.5M3.5 15H20"/>`,
+buoy:`<circle ${ICF}cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/>`,
+purl:`<g fill="currentColor" stroke="none"><circle cx="6.5" cy="6.5" r="1.7"/><circle cx="12" cy="6.5" r="1.7"/><circle cx="17.5" cy="6.5" r="1.7"/><circle cx="6.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="17.5" cy="12" r="1.7"/><circle cx="6.5" cy="17.5" r="1.7"/><circle cx="12" cy="17.5" r="1.7"/><circle cx="17.5" cy="17.5" r="1.7"/></g>`,
+waves:`<path d="M3 7c3-3 6 3 9 0s6 3 9 0M3 12.5c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/>`,
+rib:`<path d="M5.5 4v16M10 4v16M14 4v16M18.5 4v16"/><path ${ICF}d="M10 4h4v16h-4z" stroke="none"/>`,
+lock:`<rect ${ICF}x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>`,
+link:`<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>`,
+ruler:`<rect ${ICF}x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10.5 8v4M14.5 8v3M18.5 8v4"/>`,
+updown:`<path d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/>`,
+chart:`<rect ${ICF}x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.2h17M3.5 14.8h17M9.2 3.5v17M14.8 3.5v17"/>`,
+swatch:`<rect ${ICF}x="4" y="4" width="16" height="16" rx="2.5"/><path d="M7.5 8l2 3.5 2-3.5M12.5 8l2 3.5 2-3.5M7.5 13.5l2 3.5 2-3.5M12.5 13.5l2 3.5 2-3.5"/>`,
+scarf:`<path ${ICF}d="M3 17L15 5l4 4L7 21z"/><path d="M7 13l4 4M11 9l4 4"/><path d="M4 18l-1.6 1.6M5.4 19.4l-1.6 1.6M6.8 20.8l-1.4 1.4M16 6l1.6-1.6M17.4 7.4l1.6-1.6"/>`,
+cowl:`<ellipse ${ICF}cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v10c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" opacity=".5"/>`,
+hat:`<path ${ICF}d="M4.5 14.5a7.5 7.5 0 0 1 15 0z"/><rect x="3.5" y="14.5" width="17" height="4.5" rx="1.6"/><circle cx="12" cy="4" r="1.8"/><path d="M7.5 14.5v4.5M10.5 14.5v4.5M13.5 14.5v4.5M16.5 14.5v4.5" opacity=".5"/>`,
+band:`<path ${ICF}d="M3 12c2-6 16-6 18 0-2 6-16 6-18 0z"/><path d="M7.5 9.5l1.5 5M12 8.8v6.4M16.5 9.5L15 14.5" opacity=".6"/>`,
+mitten:`<path ${ICF}d="M7 21v-9a5 5 0 0 1 10 0v9z"/><path d="M7 14.5c-3-.8-4-3.8-3-6 1-1.4 3.2-.4 3.2 1.6"/><path d="M7 18h10"/>`,
+sock:`<path ${ICF}d="M8.5 3h6.5v10l5 3.5a3 3 0 0 1-1.6 5.5H10.5a4 4 0 0 1-2-3.4z"/><path d="M8.5 7h6.5"/>`,
+blanket:`<path ${ICF}d="M3 6.5h18v11H3z"/><path d="M3 10.7l3 2 3-2 3 2 3-2 3 2 3-2"/>`,
+patch:`<rect ${ICF}x="3.5" y="3.5" width="8" height="8" rx="1.5"/><rect x="12.5" y="3.5" width="8" height="8" rx="1.5"/><rect x="3.5" y="12.5" width="8" height="8" rx="1.5"/><rect ${ICF}x="12.5" y="12.5" width="8" height="8" rx="1.5"/><path d="M6 7.5h3M15 7.5h3M6 16.5h3M15 16.5h3" opacity=".6"/>`,
+sweater:`<path ${ICF}d="M9 3.5L3 7.5l2 5 3-1V21h8V11.5l3 1 2-5-6-4c-1 2.3-5 2.3-6 0z"/><path d="M9 3.5c1 2 5 2 6 0"/>`,
+vest:`<path ${ICF}d="M8 3L5 8v13h14V8l-3-5-4 6z"/><path d="M8 3l4 6 4-6"/>`,
+cardi:`<path ${ICF}d="M9 3.5L3 7.5l2 5 3-1V21h8V11.5l3 1 2-5-6-4L12 8z"/><path d="M12 8v13"/><circle cx="14.2" cy="12" r=".6"/><circle cx="14.2" cy="16" r=".6"/>`,
+poncho:`<path ${ICF}d="M12 3C9 3 8 5 8 6.2L2.5 19c0 1.2 2 2 4 2h11c2 0 4-.8 4-2L16 6.2C16 5 15 3 12 3z"/><path d="M9 7.5c1.2 2 4.8 2 6 0"/>`,
+shawl:`<path ${ICF}d="M3 5.5h18L12 21z"/><path d="M7 9.5l5 8 5-8" opacity=".6"/>`,
+bottle:`<path d="M10 3h4v3h-4z"/><path ${ICF}d="M9 6h6l1 3.5V20a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9.5z"/><path d="M8 13.5h8"/>`,
+bear:`<circle ${ICF}cx="12" cy="13" r="7"/><circle cx="6.2" cy="6.8" r="2.4"/><circle cx="17.8" cy="6.8" r="2.4"/><circle cx="9.5" cy="12" r=".7" fill="currentColor"/><circle cx="14.5" cy="12" r=".7" fill="currentColor"/><path d="M10.4 15.8c1 .8 2.2.8 3.2 0"/>`,
+pouch:`<path ${ICF}d="M5 9.5h14L20 20.5H4z"/><path d="M8 9.5c0-2.5 1.4-4.5 4-4.5s4 2 4 4.5M5.5 13.5h13"/>`,
+pillow:`<rect ${ICF}x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M3.5 5.5l3 3M20.5 5.5l-3 3M3.5 18.5l3-3M20.5 18.5l-3-3"/>`,
+phone:`<rect ${ICF}x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>`,
+cup:`<path ${ICF}d="M5 8.5h12v5.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.8a2 2 0 0 1 0 4H17M8 3.5c0 1.2 1 1.2 0 2.5M12 3.5c0 1.2 1 1.2 0 2.5"/>`,
+key:`<circle ${ICF}cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3.2M21 12v2.2"/>`,
+mark:`<path ${ICF}d="M6.5 3h11v18L12 16.8 6.5 21z"/>`,
+glasses:`<circle ${ICF}cx="7" cy="13.5" r="3.5"/><circle ${ICF}cx="17" cy="13.5" r="3.5"/><path d="M10.5 13.5h3M3.5 13.5L5 7M20.5 13.5L19 7"/>`,
+plant:`<path ${ICF}d="M6 13.5h12l-1.5 7.5h-9z"/><path d="M12 13.5V8"/><path d="M12 10c0-3-3-4.5-5.5-3.5 0 2.5 2.5 4.5 5.5 3.5zM12 8.5c0-3 3-4.5 5.5-3.5 0 2.5-2.5 4.5-5.5 3.5z"/>`,
+thermos:`<rect ${ICF}x="8" y="3" width="8" height="18" rx="2.2"/><path d="M8 8h8M8 17h8"/>`,
+bow:`<path ${ICF}d="M12 12L4 7v10zM12 12l8-5v10z"/><circle cx="12" cy="12" r="2"/>`,
+sparkle:`<path ${ICF}d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>`,
+gift:`<rect ${ICF}x="3" y="9" width="18" height="12" rx="1.5"/><path d="M3 13.5h18M12 9v12M12 9C10 4.5 6 5 6 7.4S10 9 12 9zM12 9c2-4.5 6-4 6-1.6S14 9 12 9z"/>`,
+trophy:`<path ${ICF}d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6"/>`,
+medal:`<circle ${ICF}cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 4M15.5 11L18 3h-4l-2 4"/>`,
+cap:`<path ${ICF}d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.5M22 9v6"/>`,
+sprout:`<path d="M12 21v-9"/><path ${ICF}d="M12 12c0-4-3-6-7.5-6 0 4 3 6 7.5 6zM12 14.5c0-3 2-5 6.5-5 0 3-2 5-6.5 5z"/>`,
+leaf:`<path ${ICF}d="M5 19C5 10 10 5 20 4c0 10-4 15-13 15z"/><path d="M5 19l9-9"/>`,
+tree:`<path d="M12 21v-4.5"/><path ${ICF}d="M12 3l6 8h-3l4 6.5H5L9 11H6z"/>`,
+bolt:`<path ${ICF}d="M13 2L5 14h6l-1 8 8-12h-6z"/>`,
+spool:`<path d="M6.5 3.5h11M6.5 20.5h11"/><rect ${ICF}x="7.5" y="3.5" width="9" height="17" rx="1"/><path d="M7.5 9l9 2M7.5 13l9 2"/>`,
+chat:`<path ${ICF}d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/>`,
+lamp:`<path ${ICF}d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1.1 1.2 1.1 2.2h5c0-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/><path d="M9.5 18.5h5M10.5 21h3"/>`,
+target:`<circle ${ICF}cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>`,
+check:`<circle ${ICF}cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>`,
+warn:`<path ${ICF}d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.4v.2"/>`,
+speaker:`<path ${ICF}d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="M16 9a4 4 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/>`,
+film:`<rect ${ICF}x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.3v5.4l4.6-2.7z"/>`,
+share:`<path d="M12 15V3.5M8 7l4-3.5L16 7"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>`,
+save:`<path ${ICF}d="M5 3.5h11.5L19 6v14.5H5z"/><path d="M8 3.5v5h7v-5M8 20.5v-7h8v7"/>`,
+note:`<path ${ICF}d="M5 3.5h9.5L19 8v12.5H5z"/><path d="M8 11.5h8M8 15h8M8 8h3"/>`,
+pin:`<path ${ICF}d="M9 3.5h6l-1 5.5 3 3.5H7L10 9z"/><path d="M12 12.5V21"/>`,
+back:`<path d="M19 12H5M11 6l-6 6 6 6"/>`,
+fwd:`<path d="M5 12h14M13 6l6 6-6 6"/>`,
+undo:`<path d="M9 6L4 11l5 5"/><path d="M4 11h10a6 6 0 0 1 0 12"/>`,
+refresh:`<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>`,
+skip:`<path ${ICF}d="M5 5l9 7-9 7z"/><path d="M18 5v14"/>`,
+flag:`<path d="M5 21V4"/><path ${ICF}d="M5 5h13l-3 4 3 4H5"/>`,
+cart:`<path d="M3 4h3l2 11.5h10.5l2-8H7"/><circle ${ICF}cx="10" cy="19.5" r="1.5"/><circle ${ICF}cx="17" cy="19.5" r="1.5"/>`,
+scissors:`<circle ${ICF}cx="6" cy="6" r="3"/><circle ${ICF}cx="6" cy="18" r="3"/><path d="M8.5 7.8L21 19M8.5 16.2L21 5"/>`,
+needle:`<path d="M20.5 3.5L5 19"/><path d="M5 19l-2 2"/><ellipse ${ICF}cx="17.7" cy="6.3" rx="1.1" ry="3" transform="rotate(45 17.7 6.3)"/>`,
+pins:`<path ${ICF}d="M6.5 8.5h11a3 3 0 0 1 0 6h-11a3 3 0 0 1 0-6z"/><path d="M4 11.5h2"/>`,
+drop:`<path ${ICF}d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>`,
+smile:`<circle ${ICF}cx="12" cy="12" r="9"/><path d="M8.5 14.2c2 2.2 5 2.2 7 0"/><circle cx="9" cy="9.8" r=".8" fill="currentColor"/><circle cx="15" cy="9.8" r=".8" fill="currentColor"/>`,
+kid:`<circle ${ICF}cx="12" cy="8.5" r="4"/><path d="M9 5.5c1-1.8 5-1.8 6 0"/><path d="M5 21c0-3.8 3-5.8 7-5.8s7 2 7 5.8"/>`,
+paw:`<ellipse ${ICF}cx="12" cy="16" rx="4.6" ry="3.8"/><circle cx="6" cy="10.5" r="1.8"/><circle cx="10" cy="6.5" r="1.8"/><circle cx="14" cy="6.5" r="1.8"/><circle cx="18" cy="10.5" r="1.8"/>`,
+tshirt:`<path ${ICF}d="M9 3.5L3 7l2 4 3-1.5V21h8V9.5L19 11l2-4-6-3.5c-1 2-5 2-6 0z"/>`,
+car:`<path ${ICF}d="M4 14l2-6h12l2 6v4H4z"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/><path d="M4 14h16"/>`,
+tent:`<path ${ICF}d="M2.5 20L12 4l9.5 16z"/><path d="M12 4v16M9 20l3-6 3 6"/>`,
+plate:`<circle ${ICF}cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>`,
+dot:`<circle ${ICF}cx="12" cy="12" r="5"/>`,
+eye:`<path ${ICF}d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>`,
+steps:`<path d="M4 20h5v-5h5v-5h6"/>`,
+minus:`<circle ${ICF}cx="12" cy="12" r="9"/><path d="M7.5 12h9"/>`,
+text:`<path d="M5 6h14M12 6v13M9 19h6"/>`,
+leg:`<path ${ICF}d="M9 3h6l-1 10 2 8H8l1.5-8z"/>`,
+muscle:`<path ${ICF}d="M5 15c0-4 3-6 5-6 0-2 1-4 4-4s4 2 4 4c0 5-3 9-8 10-3 .5-5-1-5-4z"/>`
+};
+const EMO_MAP={"🧶":"yarn","🏠":"home","📚":"book","🗂️":"grid","🤖":"coach","⏱️":"timer","👤":"user","🛍️":"bag","🥢":"needle","✂️":"scissors","⚖️":"ruler","🤲":"hand","✋":"hand","🧵":"waves","🎚️":"ruler","🪑":"pillow","🪢":"loop","📏":"ruler","⭕":"cowl","🪝":"loop","✅":"check","➕":"plusc","↩️":"undo","🔁":"refresh","🔢":"count","🟥":"knit","👀":"eye","🔄":"refresh","🧮":"count","📐":"updown","💡":"lamp","🛟":"buoy","😌":"smile","🧷":"pins","🟦":"purl","📖":"book","〰️":"waves","🎀":"rib","⬅️":"back","➡️":"fwd","🔒":"lock","⤴️":"undo","🏁":"flag","🧰":"link","🪡":"needle","💧":"drop","🎯":"target","🧪":"swatch","➖":"minus","🔤":"text","🔠":"text","✳️":"sparkle","🧣":"scarf","🧢":"hat","🧤":"mitten","🛏️":"blanket","🧥":"sweater","🍼":"bottle","🌱":"sprout","🎓":"cap","🏆":"trophy","🔥":"flame","🌋":"bolt","💬":"chat","🎁":"gift","🏅":"medal","🌈":"sparkle","🧒":"kid","☀️":"sun","🐶":"paw","👑":"band","👶":"bottle","🏃":"bolt","💪":"muscle","🦵":"leg","🧦":"sock","🛋️":"pillow","🌳":"tree","🐾":"paw","🚗":"car","⛺":"tent","🍽️":"plate","🦺":"vest","🧸":"bear","🧽":"swatch","🧼":"swatch","💄":"mark","☕":"cup","🔑":"key","📱":"phone","👓":"glasses","👛":"pouch","👜":"bag","🪴":"plant","🥤":"thermos","⭐":"star","📌":"pin","🌿":"leaf","📝":"note","🎉":"sparkle","🌙":"moon","✨":"sparkle","▶️":"film","🙋":"hand","🤏":"hand","🫱":"hand","🫲":"hand","🛒":"cart","⏰":"timer","🕐":"timer","👋":"hand","⏭":"skip","⚠️":"warn","🎬":"film","🔊":"speaker","📤":"share","💾":"save"};
+const EMO_RE=/\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*/gu;
+function icoSvg(n){return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${n}"/></svg>`}
+(function(){
+ const sp=document.createElement("div");
+ sp.innerHTML='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+Object.entries(ICONS).map(([k,v])=>`<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join("")+'</defs></svg>';
+ document.body.insertBefore(sp.firstChild,document.body.firstChild);
+})();
+let emoBusy=false;
+function emoSwap(root){
+ if(!root||emoBusy)return;
+ const list=[];
+ if(root.nodeType==3){if(root.parentNode&&!/^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE)$/.test(root.parentNode.nodeName))list.push(root)}
+ else if(root.nodeType==1){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){if(/^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE)$/.test(n.parentNode.nodeName))continue;EMO_RE.lastIndex=0;if(EMO_RE.test(n.nodeValue))list.push(n)}
+ }
+ list.forEach(n=>{
+  const t=n.nodeValue;EMO_RE.lastIndex=0;if(!EMO_RE.test(t))return;
+  const fr=document.createDocumentFragment();let last=0,m;EMO_RE.lastIndex=0;
+  while(m=EMO_RE.exec(t)){
+   if(m.index>last)fr.appendChild(document.createTextNode(t.slice(last,m.index)));
+   const key=m[0],nm=EMO_MAP[key]||EMO_MAP[key.replace(/️/g,"")]||EMO_MAP[key+"️"]||"sparkle";
+   const s=document.createElement("span");s.className="ei";s.innerHTML=icoSvg(nm);fr.appendChild(s.firstChild);
+   last=m.index+m[0].length;
+  }
+  if(last<t.length)fr.appendChild(document.createTextNode(t.slice(last)));
+  n.parentNode.replaceChild(fr,n);
+ });
+}
+(function(){
+ const obs=new MutationObserver(ms=>{
+  emoBusy=false;obs.disconnect();
+  try{ms.forEach(m=>{if(m.type=="characterData")emoSwap(m.target);else m.addedNodes.forEach(emoSwap)})}catch(e){}
+  obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+ });
+ emoSwap(document.body);
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+/* proje ikonu: biçim ve ada göre */
+function pjIcon(pr){
+ const n=norm(pr.n),f=pr.f;
+ const k=[["telefon","phone"],["gozluk","glasses"],["kupa","cup"],["anahtar","key"],["ayrac","mark"],["saksi","plant"],["termos","thermos"],["biberon","bottle"],["bebek yatak","blanket"],["makyaj","mark"],["bulasik","swatch"],["banyo","swatch"],["bardak","plate"],["deneme","swatch"],["scrunchie","bow"],["toka","bow"],["kese","pouch"],["canta","bag"],["yastik","pillow"],["minder","pillow"],["sofra","blanket"],["masa yolu","blanket"],["onluk","bottle"],["cingirak","bear"],["oyun hali","patch"],["evcil","paw"],["hayvan","paw"],["sal","shawl"],["fular","scarf"],["panco","poncho"],["bolero","poncho"],["omuz","shawl"],["yelek","vest"],["hirka","cardi"],["kazak","sweater"],["boyunluk","cowl"],["band","band"],["bere","hat"]];
+ for(const [a,b] of k)if(n.includes(a))return b;
+ return ({R:{atki:"scarf",battaniye:"blanket",bebek:"blanket"}[pr.cat]||"swatch",Z:"band",T:"cowl",F:"pouch",P:"pillow",H:"hat",G:"mitten",g:"mitten",K:"sock",V:"sweater",Y:"vest",A:"cardi",N:"poncho",Q:"patch"})[f]||"yarn";
+}
 
 /* ================= PROJELER ================= */
 const YARN={
@@ -638,15 +795,16 @@ function pjB(pr){return PJC[pr.id]||(PJC[pr.id]=pjBuild(pr))}
 function pjCatName(c){return PCATS[c]||c}
 function pjCard(pr){
  const b=pjB(pr),s=pjSt(pr.id),tm=pjFmtTime(b.min,goalMin()),miss=b.need.filter(i=>!(S.done.includes(i)||S.skip.includes(i))).length;
- return `<button class="road" data-pj="${pr.id}"><div class="dot">${pr.e}</div><div><b>${esc(pr.n)}${s?`<span class="tag">${PJST[s]}</span>`:""}</b><small>${PLV[pr.lvl]} · ${b.gr} g · ${tm.t}${miss?` · 🔒 ${miss} ders eksik`:" · ✓ hazırsın"}</small></div></button>`;
+ return `<button class="road" data-pj="${pr.id}"><div class="dot">${icoSvg(pjIcon(pr))}</div><div><b>${esc(pr.n)}${s?`<span class="tag">${PJST[s]}</span>`:""}</b><small>${PLV[pr.lvl]} · ${b.gr} g · ${tm.t}${miss?` · 🔒 ${miss} ders eksik`:" · ✓ hazırsın"}</small></div></button>`;
 }
+const PCATI={atki:"scarf",bere:"hat",patik:"mitten",battaniye:"blanket",kazak:"sweater",bebek:"bottle",ogren:"swatch"};
 const PTIER=["Kolay","Orta","Zor"],PTD=["Önce bunları dene: en kolay olanlar","Biraz alışınca: orta zorlukta","Kendine güveniyorsan: bu kategorinin en zorları"];
 (function(){Object.keys(PCATS).forEach(c=>{const l=PJ.filter(p=>p.cat==c).sort((x,y)=>(x.lvl*1e6+pjB(x).min)-(y.lvl*1e6+pjB(y).min)),n=l.length;l.forEach((p,i)=>p.tier=Math.min(2,Math.floor(i*3/n)))})})();
 function proj(){
- if(V.pj)return pjDetail(V.pj);
+ if(V.pj)return V.pst!=null?pjStepView(V.pj):pjDetail(V.pj);
  if(V.pq==null)V.pq="";
  const mine=PJ.filter(p=>pjSt(p.id)>0).length;
- const bindList=()=>$("#pl").querySelectorAll("[data-pj]").forEach(b=>b.onclick=()=>{V.pj=b.dataset.pj;render();scrollTo(0,0)});
+ const bindList=()=>$("#pl").querySelectorAll("[data-pj]").forEach(b=>b.onclick=()=>{V.pj=b.dataset.pj;V.pst=null;render();scrollTo(0,0)});
  if(V.pseg=="mine"){
   const list=PJ.filter(p=>pjSt(p.id)>0).sort((a,b)=>pjSt(b.id)-pjSt(a.id));
   app.innerHTML=`<button class="back" id="bk">‹ Geri</button><h1>Projelerim</h1><p class="sub">Seçtiğin ve yaptığın projeler</p><div id="pl">${list.length?list.map(pjCard).join(""):`<div class="card"><p class="sub" style="margin:0">Henüz proje seçmedin. Geri dönüp bir kategori seç, sonra projeye girip ‘Yapacağım’ ya da ‘Yapıyorum’ diye işaretle.</p></div>`}</div>`;
@@ -660,17 +818,17 @@ function proj(){
   const draw=()=>{
    const q=norm(V.pq||"").trim();
    if(q){const l=PJ.filter(p=>norm(p.n+" "+pjCatName(p.cat)).includes(q));$("#pg").innerHTML=`<div id="pl" style="margin-top:10px">${l.length?l.map(pjCard).join(""):'<div class="card"><p class="sub" style="margin:0">Bulunamadı.</p></div>'}</div>`;bindList();return}
-   $("#pg").innerHTML=`<div class="pg">${Object.entries(PCATS).map(([k,n])=>`<button class="pgc ${P.goal==k?"me":""}" data-pc="${k}"><span>${PROJ[k]?PROJ[k].e:"🧶"}</span><b>${n}</b><small>${PJ.filter(p=>p.cat==k).length} proje${P.goal==k?" · hedefin":""}</small></button>`).join("")}</div>`;
+   $("#pg").innerHTML=`<div class="pg">${Object.entries(PCATS).map(([k,n])=>`<button class="pgc ${P.goal==k?"me":""}" data-pc="${k}"><span>${icoSvg(PCATI[k]||"yarn")}</span><b>${n}</b><small>${PJ.filter(p=>p.cat==k).length} proje${P.goal==k?" · hedefin":""}</small></button>`).join("")}</div>`;
    $("#pg").querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{V.pcat=b.dataset.pc;V.plv=null;proj();scrollTo(0,0)});
   };
   draw();$("#pq").oninput=e=>{V.pq=e.target.value;draw()};
   if($("#mn"))$("#mn").onclick=()=>{V.pseg="mine";proj()};
   return;
  }
- const cn=pjCatName(V.pcat),ce=PROJ[V.pcat]?PROJ[V.pcat].e:"🧶";
+ const cn=pjCatName(V.pcat),ce=icoSvg(PCATI[V.pcat]||"yarn");
  if(V.plv==null){
   app.innerHTML=`<button class="back" id="bk">‹ Kategoriler</button><h1>${ce} ${esc(cn)}</h1><p class="sub">Zorluğu seç. Projeler bu kategoride kolaydan zora sıralanır.</p>
-  ${PTIER.map((t,i)=>{const c=PJ.filter(p=>p.cat==V.pcat&&p.tier==i).length;return `<button class="pgc wide" data-tl="${i}"><span>${["🌱","🌿","🌳"][i]}</span><div><b>${t}</b><small>${PTD[i]} · ${c} proje</small></div></button>`}).join("")}
+  ${PTIER.map((t,i)=>{const c=PJ.filter(p=>p.cat==V.pcat&&p.tier==i).length;return `<button class="pgc wide" data-tl="${i}"><span>${icoSvg(["sprout","leaf","tree"][i])}</span><div><b>${t}</b><small>${PTD[i]} · ${c} proje</small></div></button>`}).join("")}
   <button class="btn ghost" id="al" style="margin-top:6px">Hepsini göster (${PJ.filter(p=>p.cat==V.pcat).length})</button>`;
   $("#bk").onclick=()=>{V.pcat=null;proj()};
   app.querySelectorAll("[data-tl]").forEach(b=>b.onclick=()=>{V.plv=+b.dataset.tl;proj();scrollTo(0,0)});
@@ -687,6 +845,32 @@ function proj(){
  app.querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>{V.plv=+b.dataset.pl;proj()});
  bindList();
 }
+function pjStepView(id){
+ const pr=PJ.find(x=>x.id==id);if(!pr){V.pst=null;V.pj=null;return proj()}
+ const m=S.mp[id]=S.mp[id]||{s:0,c:{},o:null,n:""},b=pjBuild(pr,m.o),n=b.st.length,i=Math.max(0,Math.min(n-1,V.pst)),s=b.st[i];
+ m.step=i;save();
+ const ls=[];s.replace(/Ders (\d+)(?: ve (\d+))?/g,(_,a,c)=>{[a,c].forEach(x=>{if(x&&+x>=1&&+x<=L.length&&!ls.includes(+x-1))ls.push(+x-1)})});
+ const col=s.indexOf(":")>0&&s.indexOf(":")<48?s.indexOf(":"):-1,ttl=col>0?s.slice(0,col):"Adım "+(i+1),body=col>0?s.slice(col+1).trim():s;
+ app.innerHTML=`<button class="back" id="bk">‹ Projeye dön</button><small class="sub">${esc(pr.n)} · Adım ${i+1} / ${n}</small>
+ <div class="bar"><i style="width:${(i+1)/n*100}%"></i></div>
+ <div class="card step-box"><div class="bigem">${icoSvg(i==n-1?"flag":pjIcon(pr))}</div>
+  <h2 style="margin-top:12px">${esc(ttl)}</h2><p style="text-align:left;font-size:1.05rem">${esc(body)}</p>
+  <div class="dots">${b.st.map((_,k)=>`<i class="${k==i?"on":""}"></i>`).join("")}</div>
+  <div class="chips" style="justify-content:center">${ls.map(x=>{const l=L.find(y=>y.id==x);return `<button class="chip" data-ls="${x}">${l.ic} Ders ${x+1}: ${esc(l.t)}</button>`}).join("")}<button class="chip" id="cnt">🧮 Sıra sayacı</button><button class="chip" id="ask">🤖 Koça sor</button></div></div>
+ <div class="row"><button class="btn ghost" id="pv" ${i?"":"disabled"}>Geri</button><button class="btn" id="nx">${i==n-1?"Projeyi bitir":"İleri"}</button></div>`;
+ $("#bk").onclick=()=>{V.pst=null;render();scrollTo(0,0)};
+ $("#pv").onclick=()=>{V.dir="l";V.pst=i-1;render();scrollTo(0,0)};
+ $("#nx").onclick=()=>{
+  m.c[i]=true;vib(20);
+  if(i<n-1){V.dir="r";V.pst=i+1;save();render();scrollTo(0,0);return}
+  const was=m.s==3;m.s=3;save();V.pst=null;
+  if(!was){confetti();vib([60,40,60]);toast("Tebrikler! Projeyi bitirdin 🎉");checkBadges(true)}
+  render();scrollTo(0,0);
+ };
+ app.querySelectorAll("[data-ls]").forEach(x=>x.onclick=()=>openLesson(+x.dataset.ls));
+ $("#cnt").onclick=()=>{V.tab="practice";V.pst=null;render()};
+ $("#ask").onclick=()=>{V.tab="coach";render();send("Projem: "+pr.n+". Şu adımda takıldım: "+s)};
+}
 function pjDetail(id){
  const pr=PJ.find(x=>x.id==id);
  if(!pr){V.pj=null;return proj()}
@@ -695,7 +879,7 @@ function pjDetail(id){
  const miss=b.need.filter(i=>!(S.done.includes(i)||S.skip.includes(i)));
  const q=pr.f=="Q";
  app.innerHTML=`<button class="back" id="bk">‹ Projelere dön</button>
- <h1>${pr.e} ${esc(pr.n)}</h1><p class="sub">${esc(pjCatName(pr.cat))} · ${PLV[pr.lvl]} · ${PATI[pr.p].n}</p>
+ <h1>${icoSvg(pjIcon(pr))} ${esc(pr.n)}</h1><p class="sub">${esc(pjCatName(pr.cat))} · ${PLV[pr.lvl]} · ${PATI[pr.p].n}</p>
  <div class="seg">${[1,2,3].map(i=>`<button data-ps="${i}" class="${m.s==i?"on":""}">${PJST[i]}</button>`).join("")}</div>
  <div class="card"><div class="kv"><span>Malzeme</span><span style="text-align:right">${esc(b.mats)}</span></div>
   <div class="kv"><span>Başlangıç</span><span style="text-align:right">${esc(b.cast)}</span></div>
@@ -712,20 +896,23 @@ function pjDetail(id){
   ${q?"":`<label class="fld" style="flex:1"><small class="sub">Boy (cm)</small><input type="text" inputmode="decimal" id="ol" value="${esc(String(m.o&&m.o[1]||pr.l))}"></label>`}</div>
   <div class="row" style="margin-top:8px"><button class="btn" id="ok">Hesapla</button><button class="btn ghost" id="rz">Sıfırla</button></div></div>`:""}
  <h3>Adımlar</h3>
- <div class="card"><div class="bar"><i style="width:${Math.round(done/b.st.length*100)}%"></i></div><small class="sub">${done} / ${b.st.length} adım</small>
-  ${b.st.map((x,i)=>`<label class="chk"><input type="checkbox" data-i="${i}" ${m.c[i]?"checked":""}><span>${esc(x)}</span></label>`).join("")}</div>
+ <div class="card"><div class="bar"><i style="width:${Math.round(done/b.st.length*100)}%"></i></div><small class="sub">${done} / ${b.st.length} adım tamamlandı</small>
+  <button class="btn" id="stt" style="margin-top:10px">${done&&done<b.st.length?"Kaldığın yerden devam et (Adım "+Math.min(b.st.length,(m.step||0)+1)+")":"Adım adım başla"}</button>
+  <details style="margin-top:10px"><summary>Tüm adımlara göz at</summary>${b.st.map((x,i)=>`<button class="road" data-go="${i}" style="margin-top:8px"><div class="dot ${m.c[i]?"done":""}">${m.c[i]?"✓":i+1}</div><div><small>${esc(x.length>90?x.slice(0,88)+"…":x)}</small></div></button>`).join("")}</details></div>
  <h3>📝 Notlarım</h3><textarea id="pn" placeholder="İp markası, şiş numarası, kaç sıra ördüğün gibi notlarını yaz…">${esc(m.n||"")}</textarea>
  <div style="height:10px"></div><button class="btn ghost" id="pa">🤖 Koça sor: bu projede takılırsam</button>`;
- $("#bk").onclick=()=>{V.pj=null;render();scrollTo(0,0)};
+ $("#bk").onclick=()=>{V.pj=null;V.pst=null;render();scrollTo(0,0)};
  app.querySelectorAll("[data-ps]").forEach(x=>x.onclick=()=>{
   const v=+x.dataset.ps,old=m.s;m.s=m.s==v?0:v;save();
   if(m.s==3&&old!=3){confetti();vib([60,40,60]);toast("Tebrikler! Projeyi bitirdin 🎉");checkBadges(true)}
   pjDetail(id);
  });
  app.querySelectorAll("[data-ls]").forEach(x=>x.onclick=()=>openLesson(+x.dataset.ls));
- app.querySelectorAll(".chk input").forEach(x=>x.onchange=()=>{m.c[+x.dataset.i]=x.checked;if(x.checked&&m.s==0)m.s=2;save();if(x.checked)vib(20);pjDetail(id)});
+ const go=i=>{V.dir="r";V.pst=Math.max(0,Math.min(b.st.length-1,i));if(m.s==0){m.s=2;save()}render();scrollTo(0,0)};
+ $("#stt").onclick=()=>go(done>=b.st.length?0:(m.step||0));
+ app.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>go(+x.dataset.go));
  $("#pn").oninput=e=>{m.n=e.target.value.slice(0,2000);save()};
- $("#pa").onclick=()=>{V.pj=null;V.tab="coach";render();send("Projem: "+pr.n+". Bu projede nasıl ilerleyeyim, nelere dikkat etmeliyim?")};
+ $("#pa").onclick=()=>{V.pj=null;V.pst=null;V.tab="coach";render();send("Projem: "+pr.n+". Bu projede nasıl ilerleyeyim, nelere dikkat etmeliyim?")};
  if(b.editable){
   $("#ok").onclick=()=>{
    const nm=s=>parseFloat(String(s).replace(",","."))||0;
@@ -763,7 +950,7 @@ function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");cl
 function confetti(){
  try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return}catch(e){}
  const c=document.createElement("div");c.className="cf";
- for(let i=0;i<36;i++){const s=document.createElement("i");s.textContent=["🧶","✨","🎉","⭐"][i%4];s.style.left=Math.random()*100+"%";s.style.animationDelay=Math.random()*.6+"s";c.appendChild(s)}
+ for(let i=0;i<36;i++){const s=document.createElement("i");s.textContent=["🧶","✨","🎉","⭐"][i%4];s.style.color=["#b8a1ff","#ffd166","#7ee0b5","#ff8fab"][i%4];s.style.left=Math.random()*100+"%";s.style.animationDelay=Math.random()*.6+"s";c.appendChild(s)}
  document.body.appendChild(c);setTimeout(()=>c.remove(),3400);
 }
 function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="tr-TR";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -1022,11 +1209,11 @@ function render(){
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==cur));
  $("#nav>div").style.setProperty("--i",idx);
  let dir="";
- if(V.open!==null)dir=V.dir||"";else if(lastIdx>=0&&idx!==lastIdx)dir=idx>lastIdx?"r":"l";
+ if(V.open!==null||V.pst!=null)dir=V.dir||"";else if(lastIdx>=0&&idx!==lastIdx)dir=idx>lastIdx?"r":"l";
  V.dir="";lastIdx=idx;
  app.dataset.v=V.open!==null?"lesson":V.tab;
  if(V.open!==null)lessonView();else ({home,learn,proj,coach,practice,me})[V.tab]();
- anim(cur+"|"+V.open+"|"+V.step+"|"+V.seg+"|"+(V.pj||""),dir);
+ anim(cur+"|"+V.open+"|"+V.step+"|"+V.seg+"|"+(V.pj||"")+"|"+(V.pst==null?"":V.pst),dir);
 }
 function ring(p){const r=34,c=2*Math.PI*r;return `<div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#ffffff55" stroke-width="9"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="#fff" class="ringc" style="--c:${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" transform="rotate(-90 42 42)"/></svg><b>%${p}</b></div>`}
 function openLesson(id){V.vopen=!!VID[id];V.from=V.tab;V.open=id;V.step=0;render();scrollTo(0,0)}
@@ -1262,7 +1449,7 @@ function me(){
  };
 }
 [["welcome",()=>"w"],["obRender",()=>"ob"+V.ob],["quizRender",()=>"q"+V.qi],["finishOb",()=>"fin"]].forEach(([n,k])=>{const f=window[n];window[n]=function(){f.apply(this,arguments);anim(k(),"r")}});
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.t=="proj"&&V.tab=="proj"){if(V.pj)V.pj=null;else{V.pcat=null;V.plv=null;V.pseg=""}}V.tab=b.dataset.t;V.open=null;render();scrollTo(0,0)});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{if(b.dataset.t=="proj"&&V.tab=="proj"){if(V.pj){V.pj=null;V.pst=null}else{V.pcat=null;V.plv=null;V.pseg=""}}V.tab=b.dataset.t;V.open=null;render();scrollTo(0,0)});
 applySize();applyTheme();$("#themeBtn").onclick=()=>{P.theme=themeNow()==="light"?"dark":"light";save();applyTheme();render()};checkBadges(false);render();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
 </script>
